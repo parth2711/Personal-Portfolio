@@ -53,19 +53,19 @@ export default function Hero() {
 
         {/* Col 1: Who */}
         <div className={styles.col}>
-          <span className={styles.colLabel}>Who</span>
-          <p className={styles.colBody}>
-            Third year B. Tech. student at VIT Bhopal. Pursuing degree in Computer Science.
-          </p>
+          <span className={styles.colLabel}>goals</span>
           <p className={styles.colBody} style={{ marginTop: '1rem' }}>
-            Eye catching and minimal UIs, efficient backend systems, end to end ML apps, other interests are football, table tennis, competitive programming.
+            Eye catching and minimal UIs, <br />
+            efficient backend systems, <br />
+            end to end ML apps, <br />
+            other interests are football, table tennis, competitive programming.
           </p>
         </div>
 
         {/* Col 2: headline + actions */}
         <div className={`${styles.col} ${styles.colCenter}`}>
           <p className={styles.headline}>
-            "I build things end&#8209;to&#8209;end and figure out the details on the way."
+            building things end&#8209;to&#8209;end and figure out the details on the way.
           </p>
           <div className={styles.actions}>
             <a
@@ -87,7 +87,7 @@ export default function Hero() {
           <div className={styles.nowList}>
             <div className={styles.nowRow}>
               <span className={styles.nowKey}>Building</span>
-              <span className={styles.nowVal}>DevAct</span>
+              <span className={styles.nowVal}>Kairos</span>
             </div>
             <div className={styles.nowRow}>
               <span className={styles.nowKey}>Studying</span>

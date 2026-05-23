@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import WelcomeScreen from './components/WelcomeScreen'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import About from './components/About'
@@ -8,6 +10,11 @@ import Contact from './components/Contact'
 import Footer from './components/Footer'
 
 export default function App() {
+  const [showWelcome, setShowWelcome] = useState(true)
+
+  if (showWelcome) {
+    return <WelcomeScreen onComplete={() => setShowWelcome(false)} />
+  }
   return (
     <>
       <Navbar />

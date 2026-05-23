@@ -17,10 +17,6 @@ export default function About() {
 
         {/* Bio */}
         <div className={styles.bioCol}>
-          <p className={styles.pullquote}>
-            "Got serious about programming in 11th standard. Started with Python and tried to learn basic game development on unity, lost interest in game development, and moved on to machine learning and full stack development.
-            I've been hooked since."
-          </p>
           <p className={styles.bodyText}>
             I'm a Third year Computer Science student at VIT Bhopal.
             My work sits at the practical end of things. I care less about what something
@@ -41,7 +37,7 @@ export default function About() {
             <div>
               <div className={styles.bylineName}>Parth Jangir</div>
               <div className={styles.bylineInfo}>
-                CS Student · Developer<br />
+                Student · Developer<br />
                 <a href={`mailto:${personalInfo.email}`}>{personalInfo.email}</a>
               </div>
             </div>
@@ -80,13 +76,13 @@ export default function About() {
 
           <span className={styles.colLabel} style={{ marginTop: '2rem' }}>Focus</span>
           <p className={styles.focusText}>
-            Algorithms & DSA &mdash; Java C++ competitive programming
+            DSA &mdash; Java · competitive programming
           </p>
           <p className={styles.focusText}>
             Full-stack &mdash; React · FastAPI · PostgreSQL
           </p>
           <p className={styles.focusText}>
-            Machine learning &mdash; TensorFlow · OpenCV
+            Machine learning &mdash; TensorFlow · Sci-kit learn
           </p>
         </div>
 

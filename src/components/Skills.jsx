@@ -5,7 +5,7 @@ const groups = [
   {
     name: 'Languages',
     items: [
-      { name: 'C++',         note: 'Primary — algorithms, competitive programming, systems' },
+      { name: 'Java',         note: 'Primary — algorithms, competitive programming, systems' },
       { name: 'Python',      note: 'ML pipelines, backend APIs, data processing' },
       { name: 'JavaScript',  note: 'Frontend and Node.js' },
       { name: 'C',           note: 'Systems fundamentals' },
@@ -23,9 +23,9 @@ const groups = [
     ],
   },
   {
-    name: 'ML & Data',
+    name: 'ML',
     items: [
-      { name: 'TensorFlow',   note: 'Deep learning, CNNs, model training' },
+      { name: 'TensorFlow',   note: 'Deep learning' },
       { name: 'Scikit-learn', note: 'Classical ML, pipelines, evaluation' },
       { name: 'OpenCV',       note: 'Computer vision, image processing' },
       { name: 'NumPy / Pandas', note: 'Numerical computation, data wrangling' },
@@ -34,7 +34,7 @@ const groups = [
   {
     name: 'CS Core & Tools',
     items: [
-      { name: 'DSA',          note: '200+ problems solved, C++ — LeetCode & Codeforces' },
+      { name: 'DSA',          note: '200+ problems solved, Java & C++ — LeetCode & Codeforces' },
       { name: 'Git / GitHub', note: 'Version control, collaboration' },
       { name: 'OOP',          note: 'Design principles and patterns' },
       { name: 'DBMS',         note: 'Relational database design, normalisation' },
@@ -51,7 +51,7 @@ export default function Skills() {
         <span className={styles.secNum}>02</span>
         <h2 className={styles.secTitle}>Skills</h2>
         <div className={styles.secRule} />
-        <span className={styles.secNote}>C++ · Python · React · FastAPI · TensorFlow · OpenCV</span>
+        <span className={styles.secNote}>JavaScript · Python · React · FastAPI · TensorFlow · OpenCV</span>
       </div>
 
       <div ref={ref} className={`${styles.grid} reveal ${inView ? 'in' : ''}`}>

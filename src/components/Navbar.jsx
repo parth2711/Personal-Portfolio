@@ -21,12 +21,6 @@ export default function Navbar() {
 
   return (
     <nav className={`${styles.nav} ${scrolled ? styles.scrolled : ''}`}>
-      {/* Top strip */}
-      <div className={styles.strip}>
-        <span className={styles.stripLeft}>parthjangir.in</span>
-        <span className={styles.stripMid}>CS · ML · Full Stack</span>
-        <span className={styles.stripRight}>Bhilai, India</span>
-      </div>
 
       {/* Main nav row */}
       <div className={styles.main}>
