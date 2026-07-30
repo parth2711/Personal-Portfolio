@@ -7,12 +7,20 @@ const NAV = ['About','Skills','Projects','Certifications','Contact']
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
+  const [dark, setDark] = useState(() => {
+    return localStorage.getItem('theme') === 'dark'
+  })
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 80)
     window.addEventListener('scroll', fn, { passive: true })
     return () => window.removeEventListener('scroll', fn)
   }, [])
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
+    localStorage.setItem('theme', dark ? 'dark' : 'light')
+  }, [dark])
 
   const go = id => {
     document.getElementById(id.toLowerCase())?.scrollIntoView({ behavior: 'smooth' })
@@ -42,6 +50,15 @@ export default function Navbar() {
         <a href={personalInfo.resumeUrl} download className={styles.resume}>
           Resume ↓
         </a>
+
+        <button
+          className={styles.themeToggle}
+          onClick={() => setDark(d => !d)}
+          aria-label="Toggle dark mode"
+          title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {dark ? '☀' : '☾'}
+        </button>
 
         <button
           className={`${styles.burger} ${open ? styles.burgerOpen : ''}`}

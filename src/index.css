@@ -11,10 +11,25 @@ html { scroll-behavior: smooth; font-size: 16px; }
   --rust:    #b83a18;
   --olive:   #3d5225;
   --border:  #1a1208;
+  --dashed:  #ccc6b0;
 
   --font-head: 'Playfair Display', Georgia, serif;
   --font-body: 'Instrument Sans', system-ui, sans-serif;
   --font-mono: 'Space Mono', 'Courier New', monospace;
+}
+
+/* ─── Dark theme ─── */
+[data-theme="dark"] {
+  --paper:   #1c1a17;
+  --paper2:  #252220;
+  --ink:     #e8e0d4;
+  --ink2:    #b8ad9e;
+  --muted:   #8a7e6f;
+  --rule:    #e8e0d4;
+  --rust:    #e0613a;
+  --olive:   #7da856;
+  --border:  #3d3833;
+  --dashed:  #3d3833;
 }
 
 body {
@@ -26,6 +41,7 @@ body {
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   cursor: auto;
+  transition: background 0.4s ease, color 0.4s ease;
 }
 
 /* Subtle paper noise */
@@ -34,7 +50,9 @@ body::before {
   position: fixed; inset: 0; z-index: 1000;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
   pointer-events: none; opacity: 0.55;
+  transition: opacity 0.4s ease;
 }
+[data-theme="dark"] body::before { opacity: 0.15; }
 
 ::selection { background: var(--ink); color: var(--paper); }
 ::-webkit-scrollbar { width: 3px; }

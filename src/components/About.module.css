@@ -78,7 +78,7 @@
 
 .expItem {
   padding: 14px 0;
-  border-bottom: 1px dashed #ccc6b0;
+  border-bottom: 1px dashed var(--dashed);
 }
 .expYear {
   font-family: var(--font-mono); font-size: 9px;
@@ -98,7 +98,7 @@
   display: flex; justify-content: space-between;
   align-items: baseline; gap: 0.5rem;
   padding: 9px 0;
-  border-bottom: 1px dashed #ccc6b0;
+  border-bottom: 1px dashed var(--dashed);
   text-decoration: none;
   transition: color 0.18s;
 }
@@ -116,7 +116,7 @@
 .focusText {
   font-size: 0.82rem; color: var(--ink2);
   line-height: 1.65; padding: 7px 0;
-  border-bottom: 1px dashed #ccc6b0;
+  border-bottom: 1px dashed var(--dashed);
 }
 .focusText:last-child { border-bottom: none; }
 

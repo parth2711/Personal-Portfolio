@@ -65,7 +65,7 @@ export default function Hero() {
         {/* Col 2: headline + actions */}
         <div className={`${styles.col} ${styles.colCenter}`}>
           <p className={styles.headline}>
-            building things end&#8209;to&#8209;end and figure out the details on the way.
+            building things end&#8209;to&#8209;end and figuring out the details on the way.
           </p>
           <div className={styles.actions}>
             <a

@@ -8,7 +8,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: fadeIn 0.6s ease-out;
+  animation: fadeIn 0.8s ease-out;
 }
 
 .welcome.fadeOut {
@@ -21,26 +21,44 @@
   padding: 2rem;
 }
 
+/* ─── Decorative top rule ─── */
+.topRule {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: center;
+  margin-bottom: 2rem;
+  animation: fadeSlideIn 0.6s ease-out 0.1s both;
+}
+
+.ruleOrn {
+  font-size: 0.6rem;
+  color: var(--rust);
+  opacity: 0.7;
+}
+
+.ruleLine {
+  width: 120px;
+  height: 1px;
+  background: var(--border);
+  opacity: 0.4;
+}
+
+/* ─── Masthead ─── */
 .masthead {
   margin-bottom: 2rem;
+  animation: fadeSlideIn 0.6s ease-out 0.2s both;
 }
 
 .vol {
   font-family: 'Space Mono', monospace;
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
   text-transform: uppercase;
   color: var(--muted);
-  margin-bottom: 1rem;
 }
 
-.divider {
-  width: 80px;
-  height: 2px;
-  background: var(--border);
-  margin: 0 auto;
-}
-
+/* ─── Headline ─── */
 .headline {
   font-family: 'Playfair Display', serif;
   font-size: clamp(2rem, 5vw, 3.5rem);
@@ -49,16 +67,40 @@
   line-height: 1.2;
   color: var(--ink);
   margin: 0 0 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
 }
 
-.name {
+.welcomeText {
   display: block;
+  animation: fadeSlideIn 0.6s ease-out 0.3s both;
+}
+
+.nameRow {
+  display: inline-flex;
   font-size: clamp(2.5rem, 6vw, 4.5rem);
   font-weight: 700;
-  margin-top: 0.5rem;
   color: var(--rust);
+  overflow: hidden;
 }
 
+.letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: letterReveal 0.5s ease-out forwards;
+}
+
+@keyframes letterReveal {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─── Subhead ─── */
 .subhead {
   font-family: 'Space Mono', monospace;
   font-size: 0.8rem;
@@ -70,6 +112,7 @@
   justify-content: center;
   gap: 0.75rem;
   flex-wrap: wrap;
+  animation: fadeSlideIn 0.6s ease-out 1.2s both;
 }
 
 .dot {
@@ -77,6 +120,7 @@
   font-size: 0.6rem;
 }
 
+/* ─── Quote ─── */
 .quote {
   font-family: 'Playfair Display', serif;
   font-size: 1.1rem;
@@ -87,68 +131,101 @@
   padding: 1rem 0;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
+  animation: fadeSlideIn 0.6s ease-out 1.4s both;
 }
 
-.loading {
+/* ─── Progress ─── */
+.progressSection {
   margin-top: 3rem;
+  animation: fadeSlideIn 0.6s ease-out 1.6s both;
 }
 
-.loadingBar {
-  width: 200px;
+.progressTrack {
+  width: 240px;
   height: 2px;
   background: var(--paper2);
   border: 1px solid var(--border);
   margin: 0 auto 0.75rem;
   position: relative;
   overflow: hidden;
+  border-radius: 1px;
 }
 
-.loadingBar::after {
-  content: '';
+.progressFill {
   position: absolute;
   top: 0;
-  left: -100%;
-  width: 50%;
+  left: 0;
   height: 100%;
   background: var(--rust);
-  animation: loading 2s ease-in-out infinite;
+  transition: width 0.08s linear;
+  border-radius: 1px;
 }
 
-.loadingText {
+.progressInfo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 240px;
+  margin: 0 auto;
+}
+
+.loadingLabel {
   font-family: 'Space Mono', monospace;
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
+.ellipsis::after {
+  content: '';
+  animation: dots 1.5s steps(4, end) infinite;
+}
+
+@keyframes dots {
+  0%   { content: ''; }
+  25%  { content: '.'; }
+  50%  { content: '..'; }
+  75%  { content: '...'; }
+  100% { content: ''; }
+}
+
+.progressPct {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  color: var(--rust);
+  font-weight: 700;
+  min-width: 2.5em;
+  text-align: right;
+}
+
+/* ─── Keyframes ─── */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(20px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
 @keyframes fadeOut {
   to {
     opacity: 0;
-    transform: translateY(-20px);
+    transform: scale(1.02);
+    filter: blur(4px);
   }
 }
 
-@keyframes loading {
-  0% {
-    left: -50%;
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
-  50% {
-    left: 100%;
-  }
-  100% {
-    left: 100%;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -165,5 +242,14 @@
   .quote {
     font-size: 1rem;
     margin: 1.5rem auto 2rem;
+  }
+
+  .ruleLine {
+    width: 60px;
+  }
+
+  .progressTrack,
+  .progressInfo {
+    width: 180px;
   }
 }

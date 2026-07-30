@@ -4,7 +4,7 @@
   border-bottom: 3px double var(--border);
   transition: box-shadow 0.3s;
 }
-.scrolled { box-shadow: 0 2px 12px rgba(26,18,8,0.08); }
+.scrolled { box-shadow: 0 2px 12px color-mix(in srgb, var(--ink) 8%, transparent); }
 
 /* Top info strip */
 .strip {
@@ -56,6 +56,18 @@
   transition: background 0.18s, color 0.18s;
 }
 .resume:hover { background: var(--ink); color: var(--paper); }
+
+/* Theme toggle */
+.themeToggle {
+  background: none; border: 1px solid var(--border);
+  color: var(--ink); cursor: pointer;
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  margin-left: 10px; flex-shrink: 0;
+  font-size: 14px; line-height: 1;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+.themeToggle:hover { background: var(--ink); color: var(--paper); }
 
 .burger {
   display: none; flex-direction: column; gap: 5px;

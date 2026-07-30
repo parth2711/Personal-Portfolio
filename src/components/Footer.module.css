@@ -7,14 +7,14 @@
 .top {
   display: flex; align-items: center; gap: 12px;
   font-family: var(--font-mono); font-size: 9px;
-  letter-spacing: 0.14em; color: rgba(244,240,232,0.5);
+  letter-spacing: 0.14em; color: color-mix(in srgb, var(--paper) 50%, transparent);
 }
 .orn { color: var(--rust); }
 .links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
 .link {
   font-family: var(--font-mono); font-size: 9px;
   letter-spacing: 0.18em; text-transform: uppercase;
-  color: rgba(244,240,232,0.45); text-decoration: none;
+  color: color-mix(in srgb, var(--paper) 45%, transparent); text-decoration: none;
   transition: color 0.18s;
 }
 .link:hover { color: var(--paper); }
