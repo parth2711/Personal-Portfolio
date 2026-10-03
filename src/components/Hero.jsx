@@ -10,7 +10,7 @@ const SplitName = ({ text, className }) => (
   </span>
 )
 
-export default function Hero() {
+export default function Hero({ onNavigate }) {
   const dateRef = useRef(null)
   useEffect(() => {
     if (dateRef.current) {
@@ -71,7 +71,10 @@ export default function Hero() {
             <a
               href="#projects"
               className={styles.btnPrimary}
-              onClick={e => { e.preventDefault(); document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' }) }}
+              onClick={e => {
+                e.preventDefault()
+                onNavigate && onNavigate(3)
+              }}
             >
               See Projects
             </a>

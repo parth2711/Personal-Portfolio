@@ -1,5 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; font-size: 16px; }
+html { font-size: 16px; overflow: hidden; height: 100%; }
 
 :root {
   --paper:   #f4f0e8;
@@ -16,6 +16,8 @@ html { scroll-behavior: smooth; font-size: 16px; }
   --font-head: 'Playfair Display', Georgia, serif;
   --font-body: 'Instrument Sans', system-ui, sans-serif;
   --font-mono: 'Space Mono', 'Courier New', monospace;
+
+  --nav-height: 52px;
 }
 
 /* ─── Dark theme ─── */
@@ -38,26 +40,70 @@ body {
   font-family: var(--font-body);
   font-size: 1rem;
   line-height: 1.65;
-  overflow-x: hidden;
+  overflow: hidden;
+  height: 100%;
   -webkit-font-smoothing: antialiased;
   cursor: auto;
   transition: background 0.4s ease, color 0.4s ease;
 }
 
-/* Subtle paper noise */
-body::before {
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Subtle paper noise — only on pages, not the body bg */
+[data-page]::before {
   content: '';
-  position: fixed; inset: 0; z-index: 1000;
+  position: absolute; inset: 0; z-index: 0;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
   pointer-events: none; opacity: 0.55;
   transition: opacity 0.4s ease;
 }
-[data-theme="dark"] body::before { opacity: 0.15; }
+[data-theme="dark"] [data-page]::before { opacity: 0.15; }
+
+/* Make data-page wrappers fill the viewport */
+[data-page] {
+  position: relative;
+  min-height: 100vh;
+  background: var(--paper);
+  padding-top: calc(var(--nav-height) + 24px);
+  padding-bottom: 46px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The section inside each page should expand */
+[data-page] > section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Footer page special styling */
+[data-page="footer"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 0;
+}
+
+[data-page="footer"] > footer {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 60px 40px;
+}
 
 ::selection { background: var(--ink); color: var(--paper); }
-::-webkit-scrollbar { width: 3px; }
-::-webkit-scrollbar-track { background: var(--paper2); }
-::-webkit-scrollbar-thumb { background: var(--ink2); }
+
+/* Hide default scrollbar on body */
+body::-webkit-scrollbar { display: none; }
+body { -ms-overflow-style: none; scrollbar-width: none; }
 
 .container { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
 .section { position: relative; }

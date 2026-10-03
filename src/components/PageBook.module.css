@@ -1,0 +1,635 @@
+/* ══════════════════════════════════════════════════════════════════
+   PageBook.module.css — Buttery Broadsheet Sweep Page Turn
+   Uses clip-path + translateX for 100% GPU-compositor rendering.
+   Zero 3D texture rasterization = zero lag.
+   ══════════════════════════════════════════════════════════════════ */
+
+.bookContainer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--paper);
+  user-select: none;
+}
+
+/* ─── 3D Book Stage ─── */
+.bookStage {
+  position: absolute;
+  inset: 0;
+}
+
+/* ─── Running Folio at Top (beneath navbar) ─── */
+.pageFolio {
+  position: absolute;
+  top: var(--nav-height, 52px);
+  left: 0;
+  right: 0;
+  height: 24px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 35%, transparent);
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.pageFolioCenter {
+  font-style: italic;
+  font-family: var(--font-head);
+  letter-spacing: 0.05em;
+  font-size: 8.5px;
+}
+
+/* ─── Static Active Page (When Not Animating) ─── */
+.pageStatic {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: var(--paper);
+}
+
+/* ─── Underneath Page Layer (Revealed during flip) ─── */
+.pageUnder {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--paper);
+}
+
+/* ─── Under‐page shadow overlay (depth cue during turn) ─── */
+.underShadow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background: rgba(0, 0, 0, 0.08);
+  animation: underShadowFade 900ms cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+}
+
+@keyframes underShadowFade {
+  0% { opacity: 1; }
+  60% { opacity: 0.6; }
+  100% { opacity: 0; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TURNING PAGE — clip‐path sweep + subtle drift
+   The page sweeps away from right→left, like peeling a broadsheet
+   off a desk. clip-path is GPU-composited = locked 60fps.
+   ═══════════════════════════════════════════════════════════════ */
+
+.turningPage {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: var(--paper);
+  will-change: clip-path, transform;
+}
+
+/* ─── NEXT: sweep right → left ─── */
+.turnNext {
+  animation: sweepNextPage 900ms cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+}
+
+@keyframes sweepNextPage {
+  0% {
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+    transform: translateX(0);
+  }
+  100% {
+    clip-path: polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%);
+    transform: translateX(-20px);
+  }
+}
+
+/* ─── PREV: sweep left → right ─── */
+.turnPrev {
+  animation: sweepPrevPage 900ms cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+}
+
+@keyframes sweepPrevPage {
+  0% {
+    clip-path: polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%);
+    transform: translateX(-20px);
+  }
+  100% {
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+    transform: translateX(0);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FOLD LINE — a vertical crease/shadow that sweeps across the
+   page in sync with the clip, simulating a fold in the paper.
+   ═══════════════════════════════════════════════════════════════ */
+
+.foldLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 100px;
+  z-index: 15;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.02) 18%,
+    rgba(0, 0, 0, 0.06) 35%,
+    rgba(0, 0, 0, 0.14) 45%,
+    rgba(0, 0, 0, 0.22) 48.5%,
+    rgba(0, 0, 0, 0.28) 50%,
+    rgba(0, 0, 0, 0.18) 52%,
+    rgba(255, 255, 255, 0.08) 55%,
+    rgba(255, 255, 255, 0.04) 60%,
+    transparent 75%
+  );
+  will-change: transform;
+}
+
+/* Next: fold line sweeps right→left */
+.foldLineNext {
+  animation: foldSweepNext 900ms cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+}
+
+@keyframes foldSweepNext {
+  0% {
+    transform: translateX(calc(100vw - 50px));
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-50px);
+    opacity: 0;
+  }
+}
+
+/* Prev: fold line sweeps left→right */
+.foldLinePrev {
+  animation: foldSweepPrev 900ms cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+}
+
+@keyframes foldSweepPrev {
+  0% {
+    transform: translateX(-50px);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(calc(100vw - 50px));
+    opacity: 0;
+  }
+}
+
+/* ─── Paper Edge — a thin line at the fold edge showing paper thickness ─── */
+.paperEdge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  z-index: 16;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--paper) 60%, #a09585) 0%,
+    color-mix(in srgb, var(--paper) 45%, #a09585) 50%,
+    color-mix(in srgb, var(--paper) 60%, #a09585) 100%
+  );
+  box-shadow:
+    -2px 0 8px rgba(0, 0, 0, 0.12),
+    2px 0 4px rgba(0, 0, 0, 0.06);
+  will-change: transform;
+}
+
+.paperEdgeNext {
+  animation: edgeSweepNext 900ms cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+}
+
+@keyframes edgeSweepNext {
+  0% {
+    transform: translateX(100vw);
+    opacity: 0;
+  }
+  5% { opacity: 1; }
+  90% { opacity: 1; }
+  100% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+}
+
+.paperEdgePrev {
+  animation: edgeSweepPrev 900ms cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+}
+
+@keyframes edgeSweepPrev {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  5% { opacity: 1; }
+  90% { opacity: 1; }
+  100% {
+    transform: translateX(100vw);
+    opacity: 0;
+  }
+}
+
+/* ─── Scrollable Page Inner Container ─── */
+.pageInner {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink2) var(--paper2);
+}
+
+.pageInner::-webkit-scrollbar {
+  width: 4px;
+}
+.pageInner::-webkit-scrollbar-track {
+  background: var(--paper2);
+}
+.pageInner::-webkit-scrollbar-thumb {
+  background: var(--ink2);
+}
+
+/* ══════════════════════════════════════════════
+   Interactive Dog-Ear Corner Turners
+   ══════════════════════════════════════════════ */
+.dogEarNext {
+  position: fixed;
+  bottom: 38px;
+  right: 0;
+  width: 58px;
+  height: 58px;
+  z-index: 150;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dogEarNext:hover {
+  transform: scale(1.15) translate(-4px, -4px);
+}
+
+.dogEarFoldNext {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 0 54px 54px;
+  border-color: transparent transparent var(--paper2) transparent;
+  filter: drop-shadow(-3px -3px 5px rgba(0, 0, 0, 0.15));
+  transition: all 0.22s ease;
+}
+
+.dogEarNext:hover .dogEarFoldNext {
+  border-width: 0 0 66px 66px;
+  border-color: transparent transparent color-mix(in srgb, var(--rust) 25%, var(--paper2)) transparent;
+  filter: drop-shadow(-5px -5px 10px rgba(0, 0, 0, 0.25));
+}
+
+.dogEarTextNext {
+  position: absolute;
+  bottom: 10px;
+  right: 6px;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+  font-weight: 700;
+  transform: rotate(-45deg);
+  pointer-events: none;
+}
+
+.dogEarPrev {
+  position: fixed;
+  bottom: 38px;
+  left: 0;
+  width: 58px;
+  height: 58px;
+  z-index: 150;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dogEarPrev:hover {
+  transform: scale(1.15) translate(4px, -4px);
+}
+
+.dogEarFoldPrev {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 54px 54px 0;
+  border-color: transparent transparent var(--paper2) transparent;
+  filter: drop-shadow(3px -3px 5px rgba(0, 0, 0, 0.15));
+  transition: all 0.22s ease;
+}
+
+.dogEarPrev:hover .dogEarFoldPrev {
+  border-width: 0 66px 66px 0;
+  border-color: transparent transparent color-mix(in srgb, var(--rust) 25%, var(--paper2)) transparent;
+  filter: drop-shadow(5px -5px 10px rgba(0, 0, 0, 0.25));
+}
+
+.dogEarTextPrev {
+  position: absolute;
+  bottom: 10px;
+  left: 6px;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+  font-weight: 700;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+/* ══════════════════════════════════════════════
+   Page Indicators (Right side dots)
+   ══════════════════════════════════════════════ */
+.pageIndicator {
+  position: fixed;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 160;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+.dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--muted);
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dot:hover {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink2) 60%, transparent);
+  transform: scale(1.3);
+}
+
+.dotActive {
+  background: var(--rust);
+  border-color: var(--rust);
+  transform: scale(1.45);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--rust) 50%, transparent);
+}
+
+.dotTooltip {
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  border-radius: 2px;
+}
+
+.dot:hover .dotTooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* ══════════════════════════════════════════════
+   Scroll Hint (Hero Page only)
+   ══════════════════════════════════════════════ */
+.scrollHint {
+  position: fixed;
+  bottom: 46px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 160;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  animation: hintPulse 2.5s ease-in-out infinite;
+}
+
+.scrollText {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
+  padding: 2px 8px;
+  border-radius: 2px;
+}
+
+.scrollArrow {
+  color: var(--rust);
+  font-size: 13px;
+  animation: bounceDown 2s ease-in-out infinite;
+}
+
+@keyframes bounceDown {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50% { transform: translateY(5px); opacity: 1; }
+}
+
+@keyframes hintPulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+/* ══════════════════════════════════════════════
+   Newspaper Edition Footer Bar
+   ══════════════════════════════════════════════ */
+.editionBar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 34px;
+  z-index: 180;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.editionMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.editionTitle {
+  font-family: var(--font-head);
+  font-style: italic;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.editionDivider {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.editionPageNum {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.editionCenter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.keyHint {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid var(--dashed);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--paper2) 60%, transparent);
+  color: var(--ink);
+  font-size: 7.5px;
+}
+
+.editionActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.soundBtn {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  background: transparent;
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s;
+}
+
+.soundBtn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.navBtn {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--border);
+  padding: 3px 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.navBtn:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+  transform: translateY(-1px);
+}
+
+.navBtn:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+/* ══════════════════════════════════════════════
+   Responsive Adjustments
+   ══════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .pageFolio {
+    padding: 0 16px;
+    font-size: 7px;
+  }
+  .editionCenter {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .pageIndicator {
+    display: none;
+  }
+  .editionTitle {
+    display: none;
+  }
+  .editionDivider {
+    display: none;
+  }
+  .dogEarNext, .dogEarPrev {
+    display: none;
+  }
+  .editionBar {
+    padding: 0 12px;
+  }
+}

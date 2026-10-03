@@ -2,17 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 
 export function useInView(options = {}) {
   const ref = useRef(null)
-  const [inView, setInView] = useState(false)
+  const [inView, setInView] = useState(true)
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setInView(true); observer.unobserve(el) } },
-      { threshold: 0.1, ...options }
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
+
+    // Use a short delay to trigger the reveal animation after the page renders
+    const timer = setTimeout(() => {
+      setInView(true)
+    }, 200)
+
+    return () => clearTimeout(timer)
   }, [])
 
   return [ref, inView]

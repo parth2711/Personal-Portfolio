@@ -1,6 +1,8 @@
 .nav {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-  background: var(--paper);
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 3px double var(--border);
   transition: box-shadow 0.3s;
 }
@@ -29,7 +31,9 @@
   letter-spacing: -0.02em; cursor: pointer;
   flex-shrink: 0; margin-right: auto;
   font-style: italic;
+  transition: color 0.18s;
 }
+.logo:hover { color: var(--rust); }
 
 .links {
   list-style: none; display: flex; gap: 0;
@@ -43,9 +47,27 @@
   padding: 9px 18px; cursor: pointer;
   border-right: 1px solid var(--border);
   transition: background 0.18s, color 0.18s;
+  position: relative;
 }
 .link:last-child { border-right: none; }
 .link:hover { background: var(--ink); color: var(--paper); }
+
+/* Active nav link */
+.linkActive {
+  background: var(--ink);
+  color: var(--paper);
+}
+.linkActive::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  background: var(--rust);
+  border-radius: 50%;
+}
 
 .resume {
   font-family: var(--font-mono); font-size: 9.5px;

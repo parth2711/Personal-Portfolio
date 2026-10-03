@@ -1,23 +1,100 @@
 .footer {
-  background: var(--ink); color: var(--paper);
-  padding: 20px 40px;
-  display: flex; align-items: center;
-  justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 60px 40px;
 }
-.top {
-  display: flex; align-items: center; gap: 12px;
-  font-family: var(--font-mono); font-size: 9px;
-  letter-spacing: 0.14em; color: color-mix(in srgb, var(--paper) 50%, transparent);
+
+.content {
+  max-width: 600px;
+  text-align: center;
+  width: 100%;
 }
-.orn { color: var(--rust); }
-.links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+
+/* Masthead rules */
+.mastheadRule {
+  display: flex; align-items: center; gap: 14px;
+  margin: 1.5rem 0;
+}
+.ruleLine {
+  flex: 1; height: 1px;
+  background: color-mix(in srgb, var(--paper) 20%, transparent);
+}
+.ornament {
+  font-size: 10px;
+  color: var(--rust);
+  flex-shrink: 0;
+}
+
+.title {
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 0.9;
+  letter-spacing: -2px;
+  color: var(--paper);
+  font-style: italic;
+  margin-bottom: 1rem;
+}
+
+.sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--paper) 50%, transparent);
+  margin-bottom: 0.5rem;
+}
+
+.links {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 2.5rem 0;
+}
+
 .link {
   font-family: var(--font-mono); font-size: 9px;
   letter-spacing: 0.18em; text-transform: uppercase;
-  color: color-mix(in srgb, var(--paper) 45%, transparent); text-decoration: none;
+  color: color-mix(in srgb, var(--paper) 45%, transparent);
+  text-decoration: none;
   transition: color 0.18s;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--paper) 15%, transparent);
 }
-.link:hover { color: var(--paper); }
+.link:hover {
+  color: var(--paper);
+  border-color: var(--paper);
+}
+
+.bottom {
+  display: flex; align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: var(--font-mono); font-size: 9px;
+  letter-spacing: 0.14em;
+  color: color-mix(in srgb, var(--paper) 35%, transparent);
+  margin-top: 1rem;
+}
+
+.orn { color: var(--rust); font-size: 14px; }
+
+/* The classic newspaper end mark */
+.endmark {
+  font-family: var(--font-head);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: color-mix(in srgb, var(--paper) 30%, transparent);
+  margin-top: 3rem;
+  letter-spacing: 0.2em;
+}
+
 @media (max-width: 640px) {
-  .footer { padding: 16px 20px; flex-direction: column; align-items: flex-start; }
+  .footer { padding: 40px 20px; }
+  .links { gap: 0.8rem; }
+  .link { padding: 4px 8px; font-size: 8px; }
 }
