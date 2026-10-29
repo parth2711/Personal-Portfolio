@@ -11,7 +11,7 @@ const SECTION_TITLES = [
   'Colophon & Archive',
 ]
 
-const ANIM_DURATION = 900 // ms — matches CSS
+const ANIM_DURATION = 550 // ms — matches CSS
 
 // Synthesized paper rustle (Web Audio)
 function playPaperSound() {

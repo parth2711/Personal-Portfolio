@@ -1,7 +1,6 @@
 /* ══════════════════════════════════════════════════════════════════
-   PageBook.module.css — Buttery Broadsheet Sweep Page Turn
-   Uses clip-path + translateX for 100% GPU-compositor rendering.
-   Zero 3D texture rasterization = zero lag.
+   PageBook.module.css — Smooth Broadsheet Page Turn
+   Uses only transform + opacity for 100% GPU-compositor rendering.
    ══════════════════════════════════════════════════════════════════ */
 
 .bookContainer {
@@ -69,20 +68,18 @@
   inset: 0;
   pointer-events: none;
   z-index: 3;
-  background: rgba(0, 0, 0, 0.08);
-  animation: underShadowFade 900ms cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+  background: rgba(0, 0, 0, 0.06);
+  will-change: opacity;
+  animation: underShadowFade 550ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
 @keyframes underShadowFade {
-  0% { opacity: 1; }
-  60% { opacity: 0.6; }
+  0%   { opacity: 1; }
   100% { opacity: 0; }
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   TURNING PAGE — clip‐path sweep + subtle drift
-   The page sweeps away from right→left, like peeling a broadsheet
-   off a desk. clip-path is GPU-composited = locked 60fps.
+   TURNING PAGE — translateX sweep only (pure compositor)
    ═══════════════════════════════════════════════════════════════ */
 
 .turningPage {
@@ -90,135 +87,126 @@
   inset: 0;
   z-index: 10;
   background: var(--paper);
-  will-change: clip-path, transform;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
-/* ─── NEXT: sweep right → left ─── */
+/* ─── NEXT: slide out to the left ─── */
 .turnNext {
-  animation: sweepNextPage 900ms cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+  animation: slideOutLeft 550ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
-@keyframes sweepNextPage {
+@keyframes slideOutLeft {
   0% {
-    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
     transform: translateX(0);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
   }
   100% {
-    clip-path: polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%);
-    transform: translateX(-20px);
+    transform: translateX(-100%);
+    opacity: 0;
   }
 }
 
-/* ─── PREV: sweep left → right ─── */
+/* ─── PREV: slide in from the left ─── */
 .turnPrev {
-  animation: sweepPrevPage 900ms cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+  animation: slideInFromLeft 550ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
-@keyframes sweepPrevPage {
+@keyframes slideInFromLeft {
   0% {
-    clip-path: polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%);
-    transform: translateX(-20px);
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
   }
   100% {
-    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
     transform: translateX(0);
+    opacity: 1;
   }
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   FOLD LINE — a vertical crease/shadow that sweeps across the
-   page in sync with the clip, simulating a fold in the paper.
+   FOLD LINE — a subtle vertical shadow sweeping with the page
+   Uses only transform + opacity (compositor-only)
    ═══════════════════════════════════════════════════════════════ */
 
 .foldLine {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 100px;
+  width: 60px;
   z-index: 15;
   pointer-events: none;
   background: linear-gradient(
     to right,
     transparent 0%,
-    rgba(0, 0, 0, 0.02) 18%,
-    rgba(0, 0, 0, 0.06) 35%,
-    rgba(0, 0, 0, 0.14) 45%,
-    rgba(0, 0, 0, 0.22) 48.5%,
-    rgba(0, 0, 0, 0.28) 50%,
-    rgba(0, 0, 0, 0.18) 52%,
-    rgba(255, 255, 255, 0.08) 55%,
+    rgba(0, 0, 0, 0.04) 20%,
+    rgba(0, 0, 0, 0.12) 45%,
+    rgba(0, 0, 0, 0.18) 50%,
+    rgba(0, 0, 0, 0.10) 55%,
     rgba(255, 255, 255, 0.04) 60%,
-    transparent 75%
+    transparent 100%
   );
-  will-change: transform;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 /* Next: fold line sweeps right→left */
 .foldLineNext {
-  animation: foldSweepNext 900ms cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+  animation: foldSweepNext 550ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
 @keyframes foldSweepNext {
   0% {
-    transform: translateX(calc(100vw - 50px));
+    transform: translateX(calc(100vw - 30px));
     opacity: 0;
   }
-  5% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 1;
-  }
+  8% { opacity: 1; }
+  85% { opacity: 1; }
   100% {
-    transform: translateX(-50px);
+    transform: translateX(-30px);
     opacity: 0;
   }
 }
 
 /* Prev: fold line sweeps left→right */
 .foldLinePrev {
-  animation: foldSweepPrev 900ms cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+  animation: foldSweepPrev 550ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
 @keyframes foldSweepPrev {
   0% {
-    transform: translateX(-50px);
+    transform: translateX(-30px);
     opacity: 0;
   }
-  5% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 1;
-  }
+  8% { opacity: 1; }
+  85% { opacity: 1; }
   100% {
-    transform: translateX(calc(100vw - 50px));
+    transform: translateX(calc(100vw - 30px));
     opacity: 0;
   }
 }
 
-/* ─── Paper Edge — a thin line at the fold edge showing paper thickness ─── */
+/* ─── Paper Edge — a thin line at the fold edge ─── */
 .paperEdge {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 3px;
+  width: 2px;
   z-index: 16;
   pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--paper) 60%, #a09585) 0%,
-    color-mix(in srgb, var(--paper) 45%, #a09585) 50%,
-    color-mix(in srgb, var(--paper) 60%, #a09585) 100%
-  );
-  box-shadow:
-    -2px 0 8px rgba(0, 0, 0, 0.12),
-    2px 0 4px rgba(0, 0, 0, 0.06);
-  will-change: transform;
+  background: color-mix(in srgb, var(--paper) 50%, #a09585);
+  box-shadow: -1px 0 6px rgba(0, 0, 0, 0.08), 1px 0 3px rgba(0, 0, 0, 0.04);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 .paperEdgeNext {
-  animation: edgeSweepNext 900ms cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+  animation: edgeSweepNext 550ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
 @keyframes edgeSweepNext {
@@ -226,8 +214,8 @@
     transform: translateX(100vw);
     opacity: 0;
   }
-  5% { opacity: 1; }
-  90% { opacity: 1; }
+  8% { opacity: 1; }
+  85% { opacity: 1; }
   100% {
     transform: translateX(0);
     opacity: 0;
@@ -235,7 +223,7 @@
 }
 
 .paperEdgePrev {
-  animation: edgeSweepPrev 900ms cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+  animation: edgeSweepPrev 550ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
 @keyframes edgeSweepPrev {
@@ -243,8 +231,8 @@
     transform: translateX(0);
     opacity: 0;
   }
-  5% { opacity: 1; }
-  90% { opacity: 1; }
+  8% { opacity: 1; }
+  85% { opacity: 1; }
   100% {
     transform: translateX(100vw);
     opacity: 0;
@@ -285,11 +273,12 @@
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
-  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+  transition: transform 0.2s ease-out;
 }
 
 .dogEarNext:hover {
-  transform: scale(1.15) translate(-4px, -4px);
+  transform: scale(1.12) translate(-3px, -3px);
 }
 
 .dogEarFoldNext {
@@ -302,13 +291,12 @@
   border-width: 0 0 54px 54px;
   border-color: transparent transparent var(--paper2) transparent;
   filter: drop-shadow(-3px -3px 5px rgba(0, 0, 0, 0.15));
-  transition: all 0.22s ease;
+  transition: border-width 0.2s ease-out, border-color 0.2s ease-out;
 }
 
 .dogEarNext:hover .dogEarFoldNext {
   border-width: 0 0 66px 66px;
   border-color: transparent transparent color-mix(in srgb, var(--rust) 25%, var(--paper2)) transparent;
-  filter: drop-shadow(-5px -5px 10px rgba(0, 0, 0, 0.25));
 }
 
 .dogEarTextNext {
@@ -336,11 +324,12 @@
   display: flex;
   align-items: flex-end;
   justify-content: flex-start;
-  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+  transition: transform 0.2s ease-out;
 }
 
 .dogEarPrev:hover {
-  transform: scale(1.15) translate(4px, -4px);
+  transform: scale(1.12) translate(3px, -3px);
 }
 
 .dogEarFoldPrev {
@@ -353,13 +342,12 @@
   border-width: 0 54px 54px 0;
   border-color: transparent transparent var(--paper2) transparent;
   filter: drop-shadow(3px -3px 5px rgba(0, 0, 0, 0.15));
-  transition: all 0.22s ease;
+  transition: border-width 0.2s ease-out, border-color 0.2s ease-out;
 }
 
 .dogEarPrev:hover .dogEarFoldPrev {
   border-width: 0 66px 66px 0;
   border-color: transparent transparent color-mix(in srgb, var(--rust) 25%, var(--paper2)) transparent;
-  filter: drop-shadow(5px -5px 10px rgba(0, 0, 0, 0.25));
 }
 
 .dogEarTextPrev {
@@ -400,7 +388,9 @@
   background: transparent;
   cursor: pointer;
   padding: 0;
-  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: border-color 0.2s ease-out,
+              background 0.2s ease-out,
+              transform 0.2s ease-out;
 }
 
 .dot:hover {
@@ -431,7 +421,7 @@
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.2s, transform 0.2s;
+  transition: opacity 0.15s ease-out, transform 0.15s ease-out;
   border-radius: 2px;
 }
 
@@ -472,6 +462,7 @@
   color: var(--rust);
   font-size: 13px;
   animation: bounceDown 2s ease-in-out infinite;
+  will-change: transform;
 }
 
 @keyframes bounceDown {
@@ -498,11 +489,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 24px;
-  background: color-mix(in srgb, var(--paper) 94%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--paper);
   border-top: 1px solid var(--border);
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
 }
 
 .editionMeta {
@@ -571,7 +559,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  transition: all 0.2s;
+  transition: background 0.15s ease-out, color 0.15s ease-out;
 }
 
 .soundBtn:hover {
@@ -589,13 +577,12 @@
   border: 1px solid var(--border);
   padding: 3px 12px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background 0.15s ease-out, color 0.15s ease-out;
 }
 
 .navBtn:hover:not(:disabled) {
   background: var(--ink);
   color: var(--paper);
-  transform: translateY(-1px);
 }
 
 .navBtn:disabled {

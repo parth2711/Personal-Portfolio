@@ -1,10 +1,8 @@
 .nav {
   position: fixed; top: 0; left: 0; right: 0; z-index: 200;
-  background: color-mix(in srgb, var(--paper) 92%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--paper);
   border-bottom: 3px double var(--border);
-  transition: box-shadow 0.3s;
+  transition: box-shadow 0.2s ease-out;
 }
 .scrolled { box-shadow: 0 2px 12px color-mix(in srgb, var(--ink) 8%, transparent); }
 
