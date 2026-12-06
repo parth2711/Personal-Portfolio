@@ -4,18 +4,39 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Parth Jangir — CS student, full-stack developer, ML builder." />
+    <meta name="description" content="Parth Jangir studies computer science at VIT Bhopal and builds web apps and machine learning projects." />
     <meta name="author" content="Parth Jangir" />
-    <meta property="og:title" content="Parth Jangir" />
+    <meta property="og:title" content="Parth Jangir | Personal portfolio" />
     <meta property="og:url" content="https://parthjangir.in" />
     <meta property="og:type" content="website" />
-    <title>Parth Jangir</title>
+    <title>Parth Jangir | Personal portfolio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Baskervville&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet" />
+    <style>
+      html { background: #f4f4f4; }
+      #portfolio-loading { box-sizing: border-box; width: min(calc(100% - 2rem), 76rem); margin: 4rem auto 0; padding: clamp(1.7rem,5vw,4rem); border-top: 3px double currentColor; background: #ffffff; color: #151515; font: 1rem/1.55 'Instrument Sans', Arial, sans-serif; }
+      #portfolio-loading h1 { margin: 0; font: 400 clamp(2.85rem,7.3vw,6.5rem)/.98 'Baskervville',Georgia,serif; letter-spacing: -.055em; }
+      #portfolio-loading a { color: #191919; }
+      html[data-theme='dark'] { background: #101010; }
+      html[data-theme='dark'] #portfolio-loading { background: #171717; color: #f6f6f6; }
+      html[data-theme='dark'] #portfolio-loading a { color: #f1f1f1; }
+    </style>
+    <script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+        if (localStorage.getItem('ambient') === 'paused') document.documentElement.dataset.ambient = 'paused'
+      } catch {}
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main id="portfolio-loading">
+        <h1>Parth Jangir</h1>
+        <p>Computer science student at VIT Bhopal.</p>
+        <a href="/Parth_Jangir_Resume.pdf" download>Download résumé</a>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

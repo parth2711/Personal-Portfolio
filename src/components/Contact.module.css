@@ -1,107 +1,33 @@
-.section { border-bottom: 2px solid var(--border); }
-
-.sectionHeader {
-  display: flex; align-items: center; gap: 16px;
-  padding: 18px 40px;
-  border-bottom: 1px solid var(--border);
-}
-.secNum {
-  font-family: var(--font-mono); font-size: 9px;
-  letter-spacing: 0.3em; color: var(--muted);
-}
-.secTitle {
-  font-family: var(--font-head); font-weight: 700;
-  font-size: 1.2rem; letter-spacing: -0.02em; color: var(--ink);
-}
-.secRule { flex: 1; height: 1px; background: var(--border); }
-
 .grid {
-  display: grid; grid-template-columns: 1fr 1.2fr;
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(1.6rem, 7vw, 5rem);
 }
 
-.left {
-  padding: 40px;
-  border-right: 1px solid var(--border);
-}
-.right { padding: 40px; }
+.intro p { max-width: 33ch; color: var(--muted); }
+.intro address { display: grid; justify-items: start; gap: 0.65rem; margin-top: 1.2rem; font-style: normal; }
+.intro a { color: var(--accent); font-weight: 650; overflow-wrap: anywhere; }
+.intro a:hover { color: var(--ink); }
+.profiles { display: flex; flex-wrap: wrap; gap: 0.45rem 1rem; margin-top: 1.35rem; padding: 0; list-style: none; font-size: 0.87rem; }
+.form { min-width: 0; }
+.fields { display: grid; }
+.fields label { margin-bottom: 0.35rem; font-size: 0.9rem; font-weight: 650; }
 
-.headline {
-  font-family: var(--font-head); font-weight: 900;
-  font-size: clamp(2rem, 4vw, 3.2rem);
-  letter-spacing: -0.04em; color: var(--ink);
-  line-height: 0.95; margin-bottom: 1.25rem;
-  font-style: italic;
-}
-.sub {
-  font-size: 0.875rem; color: var(--ink2);
-  line-height: 1.75; margin-bottom: 2rem; max-width: 340px;
-}
-
-.contactLinks { display: flex; flex-direction: column; }
-.contactLink {
-  display: flex; justify-content: space-between;
-  align-items: baseline; gap: 1rem;
-  padding: 11px 0; border-bottom: 1px dashed var(--dashed);
-  text-decoration: none; transition: color 0.18s;
-}
-.contactLink:last-child { border-bottom: none; }
-.contactLink:hover .linkLabel,
-.contactLink:hover .linkVal { color: var(--rust); }
-.linkLabel {
-  font-family: var(--font-mono); font-size: 9px;
-  letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted);
-}
-.linkVal {
-  font-family: var(--font-mono); font-size: 9.5px; color: var(--ink);
-}
-
-/* Form */
-.formRow { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.field { margin-bottom: 1rem; }
-.label {
-  display: block; font-family: var(--font-mono); font-size: 9px;
-  letter-spacing: 0.22em; text-transform: uppercase;
-  color: var(--muted); margin-bottom: 6px;
-}
-.input, .textarea {
-  width: 100%; background: var(--paper2);
-  border: 1px solid var(--border); color: var(--ink);
-  font-family: var(--font-body); font-size: 0.875rem;
-  padding: 10px 12px; outline: none;
-  transition: border-color 0.2s, background 0.2s;
+.fields input, .fields textarea {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--rule);
   border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  margin-bottom: 1rem;
 }
-.input:focus, .textarea:focus {
-  background: var(--paper); border-color: var(--ink2);
-}
-.textarea { resize: vertical; min-height: 120px; }
 
-.err {
-  font-family: var(--font-mono); font-size: 9px;
-  color: var(--rust); margin-bottom: 0.75rem; letter-spacing: 0.06em;
-}
-.btn {
-  font-family: var(--font-mono); font-size: 10px;
-  letter-spacing: 0.22em; text-transform: uppercase;
-  color: var(--paper); background: var(--ink);
-  border: 1px solid var(--ink); padding: 12px 24px;
-  cursor: pointer; transition: background 0.18s, color 0.18s;
-}
-.btn:hover { background: var(--rust); border-color: var(--rust); }
-.btnSending { opacity: 0.55; pointer-events: none; }
+.fields textarea { resize: vertical; }
+.feedback, .error { margin-top: 0.7rem; font-size: 0.9rem; }
+.feedback { color: var(--accent); }
+.error { color: var(--error); }
 
-.sent { padding: 3rem 0; }
-.sentHead {
-  font-family: var(--font-head); font-size: 2.5rem;
-  font-weight: 900; color: var(--ink); letter-spacing: -0.04em;
-  margin-bottom: 0.5rem; font-style: italic;
-}
-.sentSub { font-size: 0.875rem; color: var(--muted); }
-
-@media (max-width: 800px) {
+@media (max-width: 660px) {
   .grid { grid-template-columns: 1fr; }
-  .left { border-right: none; border-bottom: 1px solid var(--border); padding: 28px 20px; }
-  .right { padding: 28px 20px; }
-  .formRow { grid-template-columns: 1fr; }
-  .sectionHeader { padding: 14px 20px; }
 }

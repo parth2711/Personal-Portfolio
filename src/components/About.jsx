@@ -1,92 +1,27 @@
-import { personalInfo } from '../data/portfolio'
-import { useInView } from '../hooks/useInView'
+import { education } from '../data/portfolio'
+import Certifications from './Certifications'
+import Skills from './Skills'
 import styles from './About.module.css'
 
 export default function About() {
-  const [ref, inView] = useInView()
-
   return (
-    <section id="about" className={styles.section}>
-      <div className={styles.sectionHeader}>
-        <span className={styles.secNum}>01</span>
-        <h2 className={styles.secTitle}>About</h2>
-        <div className={styles.secRule} />
-      </div>
-
-      <div ref={ref} className={`${styles.grid} reveal ${inView ? 'in' : ''}`}>
-
-        {/* Bio */}
-        <div className={styles.bioCol}>
-          <p className={styles.bodyText}>
-            I'm a Third year Computer Science student at VIT Bhopal.
-            My work sits at the practical end of things. I care less about what something
-            is called and more on about whether it actually works and can someone use it to increase productivity.
-          </p>
-          <p className={styles.bodyText}>
-            DevAct came from a simple problem: I had to open three tabs every time I wanted
-            to check my own progress. So I built a dashboard that shows GitHub, LeetCode,
-            and Codeforces in one place. This is how most of my projects start like.
-          </p>
-          <p className={styles.bodyText}>
-            Outside: football on weekends, table tennis when I can find a partner,
-            and Codeforces contests that start at midnight.
-          </p>
-
-          <div className={styles.byline}>
-            <div className={styles.bylineInitial}>PJ</div>
-            <div>
-              <div className={styles.bylineName}>Parth Jangir</div>
-              <div className={styles.bylineInfo}>
-                Student · Developer<br />
-                <a href={`mailto:${personalInfo.email}`}>{personalInfo.email}</a>
-              </div>
+    <section id="about" className="sheet-section" aria-labelledby="about-title">
+      <h2 id="about-title" className="section-title">Background</h2>
+      <div className={styles.columns}>
+        <div>
+          <h3 className="subheading">Education</h3>
+          {education.map(({ degree, institution, period }) => (
+            <div key={institution} className={styles.school}>
+              <strong>{institution}</strong>
+              <p>{degree}</p>
+              <p className={styles.period}>{period}</p>
             </div>
-          </div>
-        </div>
-
-        {/* Education */}
-        <div className={styles.sideCol}>
-          <span className={styles.colLabel}>Education</span>
-          <div className={styles.expItem}>
-            <span className={styles.expYear}>2024–28</span>
-            <div className={styles.expRole}>B.Tech CSE — AI & ML</div>
-            <div className={styles.expCo}>VIT Bhopal University</div>
-          </div>
-          <div className={styles.expItem} style={{ borderBottom: 'none' }}>
-            <span className={styles.expYear}>2010–24</span>
-            <div className={styles.expRole}>Senior Secondary (XII)</div>
-            <div className={styles.expCo}>Delhi Public School, Bhilai</div>
-          </div>
-        </div>
-
-        {/* Links + focus */}
-        <div className={styles.sideCol}>
-          <span className={styles.colLabel}>Profiles</span>
-          {[
-            { l: 'GitHub',     h: personalInfo.github,    d: 'parth2711' },
-            { l: 'LinkedIn',   h: personalInfo.linkedin,  d: '/in/parth-jangir' },
-            { l: 'LeetCode',   h: personalInfo.leetcode,  d: 'parthayyy' },
-            { l: 'Codeforces', h: personalInfo.codeforces,d: 'parth2711' },
-          ].map(({ l, h, d }) => (
-            <a key={l} href={h} target="_blank" rel="noreferrer" className={styles.profileRow}>
-              <span className={styles.profileLabel}>{l}</span>
-              <span className={styles.profileHandle}>{d} ↗</span>
-            </a>
           ))}
-
-          <span className={styles.colLabel} style={{ marginTop: '2rem' }}>Focus</span>
-          <p className={styles.focusText}>
-            DSA &mdash; Java · competitive programming
-          </p>
-          <p className={styles.focusText}>
-            Full-stack &mdash; React · FastAPI · PostgreSQL
-          </p>
-          <p className={styles.focusText}>
-            Machine learning &mdash; TensorFlow · Sci-kit learn
-          </p>
+          <p className={styles.personal}>Outside class, I play football and table tennis and compete on Codeforces.</p>
         </div>
-
+        <Skills />
       </div>
+      <Certifications />
     </section>
   )
 }

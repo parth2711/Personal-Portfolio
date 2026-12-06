@@ -10,7 +10,7 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 RewriteCond %{HTTP_HOST} ^www\.parthjangir\.in [NC]
 RewriteRule ^(.*)$ https://parthjangir.in/$1 [L,R=301]
 
-# React SPA — send all routes to index.html
+# Send all application routes to index.html
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.html [QSA,L]

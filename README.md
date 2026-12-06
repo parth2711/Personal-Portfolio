@@ -1,6 +1,6 @@
-## Parth Jangir — Portfolio
+## Parth Jangir's Portfolio
 
-**Live:** [parthjangir.in](https://www.google.com/search?q=https://parthjangir.in)
+**Live:** [parthjangir.in](https://parthjangir.in)
 
 -----
 
@@ -8,8 +8,7 @@
 
   * **Frontend:** React 18
   * **Build Tool:** Vite
-  * **Animations:** Framer Motion
-  * **Styling:** CSS3
+  * **Styling and animation:** CSS and CSS Modules
 
 -----
 
@@ -39,9 +38,8 @@ personal-portfolio/
 │   │   ├── Projects.jsx
 │   │   ├── Certifications.jsx
 │   │   ├── Contact.jsx
-│   │   └── Footer.jsx
-│   ├── hooks/
-│   │   └── useInView.js
+│   │   ├── PageBook.jsx
+│   │   └── PaperTurn.jsx
 │   ├── data/
 │   │   └── portfolio.js
 │   ├── App.jsx

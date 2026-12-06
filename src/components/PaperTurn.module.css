@@ -1,0 +1,48 @@
+.turn {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  perspective: clamp(780px, 145vw, 1700px);
+  perspective-origin: 56% 50%;
+}
+
+.fold, .bands {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.band, .backLeaf, .shadow {
+  position: absolute;
+  left: 0;
+}
+
+.band {
+  overflow: hidden;
+  transform-origin: left center;
+  background: var(--paper);
+}
+
+.band::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(90deg, rgb(24 24 24 / var(--shade-start)), rgb(24 24 24 / var(--shade-end)));
+}
+
+.back { background: var(--paper-shade); }
+.ink { position: absolute; inset: 0 auto auto 0; }
+
+.shadow {
+  background: linear-gradient(90deg, rgb(24 24 24 / 0.23), rgb(24 24 24 / 0.08) 40%, transparent);
+}
+
+.backLeaf {
+  background: linear-gradient(90deg, var(--paper) -50%, var(--paper-shade));
+}
+
+.bleedThrough {
+  opacity: 0.065;
+  transform-origin: 0 0;
+}

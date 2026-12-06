@@ -1,310 +1,205 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { Children, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import PaperTurn from './PaperTurn'
 import styles from './PageBook.module.css'
 
-const SECTION_TITLES = [
-  'Front Page',
-  'About & Background',
-  'Technical Skills',
-  'Featured Projects',
-  'Certifications',
-  'Contact & Dispatch',
-  'Colophon & Archive',
-]
+const edgeTolerance = 2
 
-const ANIM_DURATION = 550 // ms — matches CSS
-
-// Synthesized paper rustle (Web Audio)
-function playPaperSound() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext
-    if (!AudioCtx) return
-    const ctx = new AudioCtx()
-    const len = Math.floor(ctx.sampleRate * 0.4)
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate)
-    const data = buf.getChannelData(0)
-    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1
-
-    const src = ctx.createBufferSource()
-    src.buffer = buf
-
-    const bp = ctx.createBiquadFilter()
-    bp.type = 'bandpass'
-    bp.frequency.setValueAtTime(1200, ctx.currentTime)
-    bp.frequency.exponentialRampToValueAtTime(650, ctx.currentTime + 0.38)
-    bp.Q.value = 0.9
-
-    const g = ctx.createGain()
-    g.gain.setValueAtTime(0.001, ctx.currentTime)
-    g.gain.linearRampToValueAtTime(0.045, ctx.currentTime + 0.07)
-    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.38)
-
-    src.connect(bp).connect(g).connect(ctx.destination)
-    src.start()
-    src.stop(ctx.currentTime + 0.4)
-  } catch { /* autoplay policy */ }
+function canScroll(sheet, direction) {
+  return direction > 0
+    ? sheet.scrollHeight - sheet.clientHeight - sheet.scrollTop > edgeTolerance
+    : sheet.scrollTop > edgeTolerance
 }
 
-export default function PageBook({ children, currentPage, onPageChange }) {
-  const pages = Array.isArray(children) ? children : [children]
-  const totalPages = pages.length
+function isEditing(target) {
+  return target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')
+}
 
-  const [isAnimating, setIsAnimating] = useState(false)
-  const [animDir, setAnimDir] = useState(null) // 'next' | 'prev'
-  const [fromPage, setFromPage] = useState(currentPage)
-  const [toPage, setToPage] = useState(currentPage)
-  const [displayPage, setDisplayPage] = useState(currentPage)
-  const [soundEnabled, setSoundEnabled] = useState(true)
+export default function PageBook({ children, currentPage, onPageChange, sections, readingControl }) {
+  const [visiblePage, setVisiblePage] = useState(currentPage)
+  const [turn, setTurn] = useState(null)
+  const stageRef = useRef(null)
+  const sheets = useRef([])
+  const restoreFocus = useRef(false)
+  const touch = useRef(null)
+  const wheel = useRef({ delta: 0, time: 0, consumed: false })
+  const pageCount = sections.length
+  const turningPage = turn && (turn.forward ? turn.from : turn.to)
 
-  const activeInnerRef = useRef(null)
-  const containerRef = useRef(null)
-  const touchStartY = useRef(0)
-  const touchStartX = useRef(0)
-  const lastWheelTime = useRef(0)
-  const accDelta = useRef(0)
+  function changePage(direction) {
+    const target = visiblePage + direction
+    if (!turn && target >= 0 && target < pageCount) onPageChange(target)
+  }
 
-  // Keep displayPage in sync when not animating
+  useLayoutEffect(() => {
+    if (turn || currentPage === visiblePage) return
+
+    restoreFocus.current = sheets.current[visiblePage]?.contains(document.activeElement)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setVisiblePage(currentPage)
+      return
+    }
+    setTurn({ from: visiblePage, to: currentPage, forward: currentPage > visiblePage })
+  }, [currentPage, turn, visiblePage])
+
+  useLayoutEffect(() => {
+    if (!turn && currentPage === visiblePage && restoreFocus.current) {
+      stageRef.current.focus({ preventScroll: true })
+      restoreFocus.current = false
+    }
+  }, [currentPage, turn, visiblePage])
+
+  const completeTurn = useCallback(() => {
+    setVisiblePage(turn.to)
+    setTurn(null)
+  }, [turn])
+
   useEffect(() => {
-    if (!isAnimating) setDisplayPage(currentPage)
-  }, [currentPage, isAnimating])
+    function handleKey(event) {
+      if (
+        event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+        event.shiftKey || isEditing(event.target)
+      ) return
 
-  // ─── Turn trigger ───
-  const goToPage = useCallback((target, direction) => {
-    if (isAnimating) return
-    if (target < 0 || target >= totalPages) return
-    if (target === displayPage) return
-
-    const dir = direction || (target > displayPage ? 'next' : 'prev')
-
-    // Instantly update navbar (0 ms latency)
-    onPageChange(target)
-
-    if (soundEnabled) playPaperSound()
-
-    setFromPage(displayPage)
-    setToPage(target)
-    setAnimDir(dir)
-    setIsAnimating(true)
-
-    // End animation in the same render frame as state commit → no blink
-    setTimeout(() => {
-      setDisplayPage(target)
-      setIsAnimating(false)
-      setAnimDir(null)
-      accDelta.current = 0
-      if (activeInnerRef.current) activeInnerRef.current.scrollTop = 0
-    }, ANIM_DURATION)
-  }, [isAnimating, displayPage, totalPages, soundEnabled, onPageChange])
-
-  const nextPage = useCallback(() => {
-    if (displayPage < totalPages - 1) goToPage(displayPage + 1, 'next')
-  }, [displayPage, totalPages, goToPage])
-
-  const prevPage = useCallback(() => {
-    if (displayPage > 0) goToPage(displayPage - 1, 'prev')
-  }, [displayPage, goToPage])
-
-  // ─── Wheel handler (natural scroll inside pages, turn at boundaries) ───
-  useEffect(() => {
-    const el = containerRef.current
-    if (!el) return
-
-    const onWheel = (e) => {
-      if (isAnimating) { e.preventDefault(); return }
-
-      const inner = activeInnerRef.current
-      const now = Date.now()
-      if (now - lastWheelTime.current > 350) accDelta.current = 0
-      lastWheelTime.current = now
-
-      if (!inner) return
-
-      const maxScroll = inner.scrollHeight - inner.clientHeight
-      const scrollable = maxScroll > 15
-
-      if (e.deltaY > 0) {
-        if (scrollable && inner.scrollTop < maxScroll - 8) { accDelta.current = 0; return }
-        e.preventDefault()
-        accDelta.current += e.deltaY
-        if (accDelta.current > 42) { accDelta.current = 0; nextPage() }
-      } else if (e.deltaY < 0) {
-        if (scrollable && inner.scrollTop > 8) { accDelta.current = 0; return }
-        e.preventDefault()
-        accDelta.current += e.deltaY
-        if (accDelta.current < -42) { accDelta.current = 0; prevPage() }
+      const sheet = sheets.current[visiblePage]
+      switch (event.key) {
+        case 'ArrowLeft':
+        case 'ArrowRight': {
+          const target = currentPage + (event.key === 'ArrowLeft' ? -1 : 1)
+          if (target < 0 || target >= pageCount || event.repeat) return
+          event.preventDefault()
+          onPageChange(target)
+          break
+        }
+        case 'ArrowUp':
+        case 'ArrowDown':
+        case 'PageUp':
+        case 'PageDown': {
+          if (turn) return
+          const direction = event.key.endsWith('Up') ? -1 : 1
+          event.preventDefault()
+          if (canScroll(sheet, direction)) {
+            const distance = event.key.startsWith('Page') ? sheet.clientHeight * 0.9 : 48
+            sheet.scrollTop += distance * direction
+          } else if (!event.repeat && visiblePage + direction >= 0 && visiblePage + direction < pageCount) {
+            onPageChange(visiblePage + direction)
+          }
+          break
+        }
+        default:
+          break
       }
     }
 
-    el.addEventListener('wheel', onWheel, { passive: false })
-    return () => el.removeEventListener('wheel', onWheel)
-  }, [isAnimating, nextPage, prevPage])
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [currentPage, onPageChange, pageCount, turn, visiblePage])
 
-  // ─── Touch swipe ───
-  useEffect(() => {
-    const el = containerRef.current
-    if (!el) return
+  function handleWheel(event) {
+    if (isEditing(event.target) || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
 
-    const onStart = (e) => {
-      touchStartY.current = e.touches[0].clientY
-      touchStartX.current = e.touches[0].clientX
+    const gesture = wheel.current
+    const direction = Math.sign(event.deltaY)
+    if (event.timeStamp - gesture.time > 180 || gesture.direction !== direction) {
+      gesture.delta = 0
+      gesture.consumed = false
     }
+    gesture.time = event.timeStamp
+    gesture.direction = direction
 
-    const onEnd = (e) => {
-      if (isAnimating) return
-      const dy = touchStartY.current - e.changedTouches[0].clientY
-      const dx = touchStartX.current - e.changedTouches[0].clientX
-
-      // Horizontal swipe takes priority (more natural for page turn)
-      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) {
-        if (dx > 0) nextPage(); else prevPage()
-      } else if (Math.abs(dy) > 50) {
-        const inner = activeInnerRef.current
-        if (!inner) return
-        const max = inner.scrollHeight - inner.clientHeight
-        if (dy > 0 && inner.scrollTop >= max - 10) nextPage()
-        else if (dy < 0 && inner.scrollTop <= 10) prevPage()
-      }
+    if (turn || gesture.consumed) return
+    if (canScroll(sheets.current[visiblePage], direction)) {
+      gesture.consumed = true
+      return
     }
+    gesture.delta += Math.abs(event.deltaY) * (event.deltaMode ? 32 : 1)
+    if (gesture.delta < 55) return
 
-    el.addEventListener('touchstart', onStart, { passive: true })
-    el.addEventListener('touchend', onEnd, { passive: true })
-    return () => { el.removeEventListener('touchstart', onStart); el.removeEventListener('touchend', onEnd) }
-  }, [isAnimating, nextPage, prevPage])
+    gesture.consumed = true
+    changePage(direction)
+  }
 
-  // ─── Keyboard ───
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); nextPage() }
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); prevPage() }
+  function startTouch(event) {
+    touch.current = null
+    if (turn || event.touches.length !== 1 || isEditing(event.target)) return
+
+    const { clientX, clientY, identifier } = event.touches[0]
+    const sheet = sheets.current[visiblePage]
+    touch.current = {
+      clientX, clientY, identifier,
+      atTop: !canScroll(sheet, -1),
+      atBottom: !canScroll(sheet, 1),
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [nextPage, prevPage])
+  }
+
+  function endTouch(event) {
+    const start = touch.current
+    touch.current = null
+    const end = event.changedTouches[0]
+    if (turn || !start || end.identifier !== start.identifier) return
+
+    const dx = start.clientX - end.clientX
+    const dy = start.clientY - end.clientY
+    if (Math.abs(dx) > 1.25 * Math.abs(dy) && Math.abs(dx) > 54) {
+      changePage(Math.sign(dx))
+    } else if (Math.abs(dy) > Math.abs(dx) && ((dy > 72 && start.atBottom) || (dy < -72 && start.atTop))) {
+      changePage(Math.sign(dy))
+    }
+  }
 
   return (
-    <div ref={containerRef} className={styles.bookContainer}>
+    <div className={styles.reader}>
+      <main
+        ref={stageRef}
+        id="portfolio"
+        className={styles.stage}
+        aria-label={sections[visiblePage]}
+        tabIndex={-1}
+        onWheel={handleWheel}
+        onTouchStart={startTouch}
+        onTouchEnd={endTouch}
+        onTouchCancel={() => { touch.current = null }}
+      >
+        {Children.map(children, (page, index) => {
+          const shown = index === visiblePage || index === turn?.to
+          const interactive = !turn && index === visiblePage
 
-      {/* Running Folio */}
-      <div className={styles.pageFolio}>
-        <span>The Parth Jangir Chronicle</span>
-        <span className={styles.pageFolioCenter}>
-          Section {String(displayPage + 1).padStart(2, '0')} &mdash; {SECTION_TITLES[displayPage] || 'Portfolio'}
-        </span>
-        <span>Late City Edition</span>
-      </div>
-
-      {/* ─── Page Stage ─── */}
-      <div className={styles.bookStage}>
-
-        {/* === NOT ANIMATING: single static page === */}
-        {!isAnimating && (
-          <div className={styles.pageStatic}>
-            <div ref={activeInnerRef} className={styles.pageInner}>
-              {pages[displayPage]}
+          return (
+            <div
+              className={index === turningPage ? `${styles.sheet} ${styles.turningSheet}` : styles.sheet}
+              hidden={!shown}
+              inert={interactive ? undefined : ''}
+            >
+              <div ref={(element) => { sheets.current[index] = element }} className={styles.sheetFace}>
+                {page}
+              </div>
             </div>
-          </div>
+          )
+        })}
+        {turn && (
+          <PaperTurn
+            sheets={sheets}
+            page={turningPage}
+            forward={turn.forward}
+            onComplete={completeTurn}
+          />
         )}
+      </main>
 
-        {/* === ANIMATING NEXT: current page sweeps right→left, next page underneath === */}
-        {isAnimating && animDir === 'next' && (
-          <>
-            {/* Under layer: next page already sitting beneath */}
-            <div className={styles.pageUnder}>
-              <div className={styles.pageInner}>{pages[toPage]}</div>
-              <div className={styles.underShadow} />
-            </div>
-
-            {/* Turning page: current page sweeping away */}
-            <div className={`${styles.turningPage} ${styles.turnNext}`}>
-              <div className={styles.pageInner}>{pages[fromPage]}</div>
-            </div>
-
-            {/* Fold crease shadow sweeping in sync */}
-            <div className={`${styles.foldLine} ${styles.foldLineNext}`} />
-            <div className={`${styles.paperEdge} ${styles.paperEdgeNext}`} />
-          </>
-        )}
-
-        {/* === ANIMATING PREV: previous page sweeps left→right back on top === */}
-        {isAnimating && animDir === 'prev' && (
-          <>
-            {/* Under layer: current page underneath */}
-            <div className={styles.pageUnder}>
-              <div className={styles.pageInner}>{pages[fromPage]}</div>
-              <div className={styles.underShadow} />
-            </div>
-
-            {/* Turning page: previous page sweeping back in */}
-            <div className={`${styles.turningPage} ${styles.turnPrev}`}>
-              <div className={styles.pageInner}>{pages[toPage]}</div>
-            </div>
-
-            {/* Fold crease shadow sweeping in sync */}
-            <div className={`${styles.foldLine} ${styles.foldLinePrev}`} />
-            <div className={`${styles.paperEdge} ${styles.paperEdgePrev}`} />
-          </>
-        )}
-
-      </div>
-
-      {/* ─── Dog-Ear Corner Turners ─── */}
-      {displayPage < totalPages - 1 && !isAnimating && (
-        <div className={styles.dogEarNext} onClick={nextPage} title="Turn to next page" role="button" tabIndex={0}>
-          <div className={styles.dogEarFoldNext} />
-          <span className={styles.dogEarTextNext}>Turn →</span>
-        </div>
-      )}
-      {displayPage > 0 && !isAnimating && (
-        <div className={styles.dogEarPrev} onClick={prevPage} title="Turn to previous page" role="button" tabIndex={0}>
-          <div className={styles.dogEarFoldPrev} />
-          <span className={styles.dogEarTextPrev}>← Prev</span>
-        </div>
-      )}
-
-      {/* ─── Page Indicator Dots ─── */}
-      <div className={styles.pageIndicator}>
-        {pages.map((_, i) => (
-          <button
-            key={i}
-            className={`${styles.dot} ${i === displayPage ? styles.dotActive : ''}`}
-            onClick={() => goToPage(i)}
-            disabled={isAnimating}
-            aria-label={`Go to ${SECTION_TITLES[i] || `Page ${i + 1}`}`}
-          >
-            <span className={styles.dotTooltip}>{SECTION_TITLES[i] || `Page ${i + 1}`}</span>
+      <nav className={styles.controls} aria-label="Page controls">
+        <p className={styles.folio} aria-live="polite" aria-atomic="true">
+          <span className={styles.pageNumber}>Page {visiblePage + 1} of {pageCount}</span>
+          <span className={styles.sectionName}>{sections[visiblePage]}</span>
+        </p>
+        {readingControl}
+        <div className={styles.buttons}>
+          <button type="button" aria-label="Previous page" onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 0}>
+            <span aria-hidden="true">←</span> <span>Previous</span>
           </button>
-        ))}
-      </div>
-
-      {/* ─── Scroll Hint ─── */}
-      {displayPage === 0 && !isAnimating && (
-        <div className={styles.scrollHint}>
-          <span className={styles.scrollText}>Scroll or click corner to turn</span>
-          <span className={styles.scrollArrow}>↓</span>
-        </div>
-      )}
-
-      {/* ─── Edition Footer Bar ─── */}
-      <footer className={styles.editionBar}>
-        <div className={styles.editionMeta}>
-          <span className={styles.editionTitle}>The Parth Jangir Chronicle</span>
-          <span className={styles.editionDivider}>◆</span>
-          <span className={styles.editionPageNum}>
-            Page {displayPage + 1} of {totalPages} &mdash; {SECTION_TITLES[displayPage]}
-          </span>
-        </div>
-        <div className={styles.editionCenter}>
-          <span>Use <span className={styles.keyHint}>↑</span> <span className={styles.keyHint}>↓</span> or <span className={styles.keyHint}>Scroll</span></span>
-        </div>
-        <div className={styles.editionActions}>
-          <button className={styles.soundBtn} onClick={() => setSoundEnabled(s => !s)} aria-label="Toggle sound">
-            {soundEnabled ? '🔊 Sound' : '🔇 Mute'}
+          <button type="button" aria-label="Next page" onClick={() => onPageChange(currentPage + 1)} disabled={currentPage === pageCount - 1}>
+            <span>Next</span> <span aria-hidden="true">→</span>
           </button>
-          <button className={styles.navBtn} onClick={prevPage} disabled={displayPage === 0 || isAnimating}>← Prev</button>
-          <button className={styles.navBtn} onClick={nextPage} disabled={displayPage === totalPages - 1 || isAnimating}>Next →</button>
         </div>
-      </footer>
-
+      </nav>
     </div>
   )
 }

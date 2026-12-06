@@ -1,114 +1,19 @@
-import { useEffect, useRef } from 'react'
 import { personalInfo } from '../data/portfolio'
+import Projects from './Projects'
 import styles from './Hero.module.css'
 
-const SplitName = ({ text, className }) => (
-  <span className={className}>
-    {text.split('').map((ch, i) => (
-      <span key={i} className={styles.letter} style={{ '--i': i }}>{ch}</span>
-    ))}
-  </span>
-)
-
-export default function Hero({ onNavigate }) {
-  const dateRef = useRef(null)
-  useEffect(() => {
-    if (dateRef.current) {
-      dateRef.current.textContent = new Date().toLocaleDateString('en-IN', {
-        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-      })
-    }
-  }, [])
-
+export default function Hero() {
   return (
-    <section id="hero" className={styles.hero}>
-
-      {/* Masthead */}
-      <div className={styles.masthead}>
-        <div className={styles.mastheadRule}>
-          <div className={styles.ruleLine} />
-          <span className={styles.ornament}>◆</span>
-          <div className={styles.ruleLine} />
+    <div className={styles.cover}>
+      <header className={styles.masthead}>
+        <h1>{personalInfo.name}</h1>
+        <div className={styles.imprint}>
+          <span>Bhilai, India</span>
+          <span>Personal portfolio</span>
+          <a href={personalInfo.resumeUrl} download>Download résumé</a>
         </div>
-
-        <h1 className={styles.name}>
-          <SplitName text="Parth" className={styles.nameFirst} />
-          {' '}
-          <SplitName text="Jangir" className={styles.nameLast} />
-        </h1>
-
-        <p className={styles.sub}>
-          Software Engineer &nbsp;·&nbsp; Full Stack Developer &nbsp;·&nbsp; ML Builder
-        </p>
-
-        <div className={styles.mastheadRule}>
-          <div className={styles.ruleLine} />
-          <span className={styles.ornament}>◆</span>
-          <div className={styles.ruleLine} />
-        </div>
-      </div>
-
-      {/* Three-column editorial grid */}
-      <div className={styles.grid}>
-
-        {/* Col 1: Who */}
-        <div className={styles.col}>
-          <span className={styles.colLabel}>goals</span>
-          <p className={styles.colBody} style={{ marginTop: '1rem' }}>
-            Eye catching and minimal UIs, <br />
-            efficient backend systems, <br />
-            end to end ML apps, <br />
-            other interests are football, table tennis, competitive programming.
-          </p>
-        </div>
-
-        {/* Col 2: headline + actions */}
-        <div className={`${styles.col} ${styles.colCenter}`}>
-          <p className={styles.headline}>
-            building things end&#8209;to&#8209;end and figuring out the details on the way.
-          </p>
-          <div className={styles.actions}>
-            <a
-              href="#projects"
-              className={styles.btnPrimary}
-              onClick={e => {
-                e.preventDefault()
-                onNavigate && onNavigate(3)
-              }}
-            >
-              See Projects
-            </a>
-            <a href={personalInfo.resumeUrl} download className={styles.btnGhost}>
-              Download Resume
-            </a>
-          </div>
-        </div>
-
-        {/* Col 3: Now */}
-        <div className={styles.col}>
-          <span className={styles.colLabel}>Now</span>
-          <div className={styles.nowList}>
-            <div className={styles.nowRow}>
-              <span className={styles.nowKey}>Building</span>
-              <span className={styles.nowVal}>Kairos</span>
-            </div>
-            <div className={styles.nowRow}>
-              <span className={styles.nowKey}>Studying</span>
-              <span className={styles.nowVal}>VIT Bhopal · 2024–28</span>
-            </div>
-            <div className={styles.nowRow}>
-              <span className={styles.nowKey}>Grinding</span>
-              <span className={styles.nowVal}>LeetCode · Codeforces</span>
-            </div>
-            <div className={styles.nowRow}>
-              <span className={styles.nowKey}>Open to</span>
-              <span className={styles.nowVal}>Internships</span>
-            </div>
-          </div>
-          <p ref={dateRef} className={styles.dateStamp} />
-        </div>
-
-      </div>
-    </section>
+      </header>
+      <Projects />
+    </div>
   )
 }

@@ -1,80 +1,46 @@
-import { useState, useEffect } from 'react'
-import { personalInfo } from '../data/portfolio'
+import { useEffect, useState } from 'react'
 import styles from './Navbar.module.css'
 
-const NAV = ['About','Skills','Projects','Certifications','Contact']
-const SECTION_MAP = {
-  'About': 1,
-  'Skills': 2,
-  'Projects': 3,
-  'Certifications': 4,
-  'Contact': 5,
-}
-
 export default function Navbar({ currentPage, onNavigate, sections }) {
-  const [open, setOpen] = useState(false)
-  const [dark, setDark] = useState(() => {
-    return localStorage.getItem('theme') === 'dark'
-  })
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
+  const [paused, setPaused] = useState(() => document.documentElement.dataset.ambient === 'paused')
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
-    localStorage.setItem('theme', dark ? 'dark' : 'light')
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    try { localStorage.setItem('theme', dark ? 'dark' : 'light') } catch { /* Keep the theme for this visit. */ }
   }, [dark])
 
-  const go = label => {
-    const pageIdx = SECTION_MAP[label]
-    if (pageIdx !== undefined && onNavigate) {
-      onNavigate(pageIdx)
-    }
-    setOpen(false)
+  function toggleMotion() {
+    const next = paused ? 'moving' : 'paused'
+    document.documentElement.dataset.ambient = next
+    setPaused(!paused)
+    try { localStorage.setItem('ambient', next) } catch { /* Keep the setting for this visit. */ }
   }
 
   return (
-    <nav className={styles.nav}>
-
-      {/* Main nav row */}
-      <div className={styles.main}>
-        <div
-          className={styles.logo}
-          onClick={() => onNavigate && onNavigate(0)}
-        >
-          Parth Jangir
-        </div>
-
-        <ul className={`${styles.links} ${open ? styles.open : ''}`}>
-          {NAV.map(l => (
-            <li key={l}>
-              <button
-                className={`${styles.link} ${SECTION_MAP[l] === currentPage ? styles.linkActive : ''}`}
-                onClick={() => go(l)}
-              >
-                {l}
-              </button>
-            </li>
+    <header className={styles.header}>
+      <div className={styles.bar}>
+        <button className={styles.brand} type="button" onClick={() => onNavigate(0)} aria-label="Front page" title="Front page">
+          <span aria-hidden="true" />
+        </button>
+        <nav aria-label="Portfolio sections" className={styles.nav}>
+          {sections.map((label, index) => (
+            <button key={label} type="button" aria-current={index === currentPage ? 'page' : undefined} onClick={() => onNavigate(index)}>
+              {label}
+            </button>
           ))}
-        </ul>
-
-        <a href={personalInfo.resumeUrl} download className={styles.resume}>
-          Resume ↓
-        </a>
-
-        <button
-          className={styles.themeToggle}
-          onClick={() => setDark(d => !d)}
-          aria-label="Toggle dark mode"
-          title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-        >
-          {dark ? '☀' : '☾'}
+        </nav>
+        <div className={styles.preferences}>
+        <button type="button" className={styles.motion} onClick={toggleMotion}
+          aria-label={paused ? 'Resume background motion' : 'Pause background motion'}
+          title={paused ? 'Resume background motion' : 'Pause background motion'}>
+          <span data-paused={paused} aria-hidden="true" />
         </button>
-
-        <button
-          className={`${styles.burger} ${open ? styles.burgerOpen : ''}`}
-          onClick={() => setOpen(o => !o)}
-        >
-          <span/><span/><span/>
+        <button type="button" className={styles.theme} onClick={() => setDark(!dark)} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}>
+          <span aria-hidden="true" />
         </button>
+        </div>
       </div>
-    </nav>
+    </header>
   )
 }

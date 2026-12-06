@@ -1,64 +1,20 @@
-.section { border-bottom: 2px solid var(--border); }
-
-.sectionHeader {
-  display: flex; align-items: center; gap: 16px;
-  padding: 18px 40px;
-  border-bottom: 1px solid var(--border);
-}
-.secNum {
-  font-family: var(--font-mono); font-size: 9px;
-  letter-spacing: 0.3em; color: var(--muted);
-}
-.secTitle {
-  font-family: var(--font-head); font-weight: 700;
-  font-size: 1.2rem; letter-spacing: -0.02em; color: var(--ink);
-}
-.secRule { flex: 1; height: 1px; background: var(--border); }
-
-.list { display: flex; flex-direction: column; padding: 0 40px; }
+.list { padding: 0; list-style: none; }
 
 .row {
-  display: grid; grid-template-columns: 120px 1fr auto;
-  align-items: center; gap: 3rem;
-  padding: 24px 0;
-  border-bottom: 1px dashed var(--dashed);
-}
-.row:last-child { border-bottom: none; }
-
-.meta { display: flex; flex-direction: column; gap: 4px; }
-.issuer {
-  font-size: 0.9rem; color: var(--ink); font-weight: 500;
-  font-family: var(--font-head);
-}
-.year {
-  font-family: var(--font-mono); font-size: 9px;
-  color: var(--muted); letter-spacing: 0.1em;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.65rem 1.25rem;
+  align-items: baseline;
+  border-bottom: 1px solid var(--rule);
+  padding-block: 1.2rem;
 }
 
-.center { min-width: 0; }
-.title {
-  font-size: 0.9rem; color: var(--ink2); font-weight: 400;
-  line-height: 1.45; margin-bottom: 8px;
-  font-family: var(--font-head); font-style: italic;
-}
-.topics { display: flex; flex-wrap: wrap; gap: 4px; }
-.topic {
-  font-family: var(--font-mono); font-size: 8px;
-  letter-spacing: 0.1em; text-transform: uppercase;
-  color: var(--muted); border: 1px solid var(--dashed);
-  padding: 2px 6px;
-}
+.row strong { font-size: 1rem; font-weight: 600; }
+.row p { color: var(--muted); font-size: 0.9rem; }
+.row strong + p { margin-top: 0.25rem; }
+.meta { display: flex; gap: 0.7rem; white-space: nowrap; }
+.meta span { color: var(--ink); font-weight: 650; }
 
-.badge {
-  font-family: var(--font-mono); font-size: 8.5px;
-  letter-spacing: 0.18em; text-transform: uppercase;
-  color: var(--olive); border: 1px solid var(--olive);
-  padding: 4px 10px; white-space: nowrap;
-}
-
-@media (max-width: 700px) {
-  .row { grid-template-columns: 1fr; gap: 8px; }
-  .right { display: none; }
-  .list { padding: 0 20px; }
-  .sectionHeader { padding: 14px 20px; }
+@media (max-width: 550px) {
+  .row { flex-direction: column; }
 }
