@@ -68,46 +68,7 @@ export default function PageBook({ children, currentPage, onPageChange, sections
   }, [currentPage, onPageChange, turn])
 
   // Interactive drag-to-turn from corners or outer paper edges
-  function beginCornerDrag(direction, event) {
-    if (turn || event.button !== 0) return
-    const target = visiblePage + direction
-    if (target < 0 || target >= pageCount) return
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      onPageChange(target)
-      return
-    }
-
-    const stage = stageRef.current
-    if (!stage) return
-    const rect = stage.getBoundingClientRect()
-    const grabRatio = Math.max(0.15, Math.min(0.88, (event.clientY - rect.top) / Math.max(1, rect.height)))
-    const tiltRad = (4.5 + grabRatio * 8) * Math.PI / 180
-    const forward = direction > 0
-
-    event.currentTarget.setPointerCapture?.(event.pointerId)
-    drag.current = {
-      pointerId: event.pointerId,
-      forward,
-      startX: event.clientX,
-      startY: event.clientY,
-      lastX: event.clientX,
-      lastTime: performance.now(),
-      startTime: performance.now(),
-      vx: 0,
-      width: Math.max(260, rect.width * 0.72),
-    }
-
-    setTurn({
-      from: visiblePage,
-      to: target,
-      forward,
-      interactive: true,
-      tiltRad,
-    })
-  }
-
-  function moveCornerDrag(event) {
+  const moveCornerDrag = useCallback((event) => {
     const state = drag.current
     if (!state || event.pointerId !== state.pointerId) return
     const now = performance.now()
@@ -118,17 +79,19 @@ export default function PageBook({ children, currentPage, onPageChange, sections
 
     const dx = event.clientX - state.startX
     const u = state.forward
-      ? Math.max(0.015, Math.min(0.99, -dx / state.width + 0.02))
-      : Math.max(0.015, Math.min(0.99, 1 - dx / state.width - 0.02))
+      ? Math.max(0.02, Math.min(0.985, -dx / state.width + 0.03))
+      : Math.max(0.02, Math.min(0.985, 0.94 - dx / state.width))
 
     turnController.current?.setProgress(u)
-  }
+  }, [])
 
-  function endCornerDrag(event) {
+  const endCornerDrag = useCallback((event) => {
     const state = drag.current
     if (!state || event.pointerId !== state.pointerId) return
     drag.current = null
-    event.currentTarget.releasePointerCapture?.(event.pointerId)
+    window.removeEventListener('pointermove', moveCornerDrag)
+    window.removeEventListener('pointerup', endCornerDrag)
+    window.removeEventListener('pointercancel', endCornerDrag)
 
     const ctrl = turnController.current
     if (!ctrl) {
@@ -151,6 +114,55 @@ export default function PageBook({ children, currentPage, onPageChange, sections
 
     const targetU = state.forward ? (willCommit ? 1 : 0) : (willCommit ? 0 : 1)
     ctrl.release(targetU, willCommit)
+  }, [moveCornerDrag])
+
+  useEffect(() => () => {
+    window.removeEventListener('pointermove', moveCornerDrag)
+    window.removeEventListener('pointerup', endCornerDrag)
+    window.removeEventListener('pointercancel', endCornerDrag)
+  }, [endCornerDrag, moveCornerDrag])
+
+  function beginCornerDrag(direction, event) {
+    if (turn || drag.current || event.button !== 0) return
+    const target = visiblePage + direction
+    if (target < 0 || target >= pageCount) return
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onPageChange(target)
+      return
+    }
+
+    const stage = stageRef.current
+    if (!stage) return
+    const rect = stage.getBoundingClientRect()
+    const grabRatio = Math.max(0.15, Math.min(0.88, (event.clientY - rect.top) / Math.max(1, rect.height)))
+    const tiltRad = (4.5 + grabRatio * 8) * Math.PI / 180
+    const forward = direction > 0
+
+    drag.current = {
+      pointerId: event.pointerId,
+      forward,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastTime: performance.now(),
+      startTime: performance.now(),
+      vx: 0,
+      width: Math.max(260, rect.width * 0.72),
+    }
+
+    window.addEventListener('pointermove', moveCornerDrag)
+    window.addEventListener('pointerup', endCornerDrag)
+    window.addEventListener('pointercancel', endCornerDrag)
+
+    setTurn({
+      from: visiblePage,
+      to: target,
+      forward,
+      interactive: true,
+      initialU: forward ? 0.03 : 0.94,
+      tiltRad,
+    })
   }
 
   useEffect(() => {
@@ -220,7 +232,8 @@ export default function PageBook({ children, currentPage, onPageChange, sections
 
   function startTouch(event) {
     touch.current = null
-    if (turn || event.touches.length !== 1 || isEditing(event.target)) return
+    if (turn || drag.current || event.touches.length !== 1 || isEditing(event.target)) return
+    if (event.target instanceof Element && event.target.closest(`.${styles.cornerCue}, .${styles.edgeZone}`)) return
 
     const { clientX, clientY, identifier } = event.touches[0]
     const sheet = sheets.current[visiblePage]
@@ -255,6 +268,7 @@ export default function PageBook({ children, currentPage, onPageChange, sections
           ref={stageRef}
           id="portfolio"
           className={styles.stage}
+          data-turning={Boolean(turn)}
           aria-label={sections[visiblePage]}
           tabIndex={-1}
           onWheel={handleWheel}
@@ -284,9 +298,6 @@ export default function PageBook({ children, currentPage, onPageChange, sections
               <div
                 className={`${styles.edgeZone} ${styles.edgeLeft}`}
                 onPointerDown={(e) => beginCornerDrag(-1, e)}
-                onPointerMove={moveCornerDrag}
-                onPointerUp={endCornerDrag}
-                onPointerCancel={endCornerDrag}
                 aria-hidden="true"
               />
               <button
@@ -295,9 +306,6 @@ export default function PageBook({ children, currentPage, onPageChange, sections
                 aria-label="Drag or click corner to turn to previous page"
                 title="Drag or click for previous page"
                 onPointerDown={(e) => beginCornerDrag(-1, e)}
-                onPointerMove={moveCornerDrag}
-                onPointerUp={endCornerDrag}
-                onPointerCancel={endCornerDrag}
                 onClick={(e) => {
                   if (e.detail === 0) changePage(-1)
                 }}
@@ -312,9 +320,6 @@ export default function PageBook({ children, currentPage, onPageChange, sections
               <div
                 className={`${styles.edgeZone} ${styles.edgeRight}`}
                 onPointerDown={(e) => beginCornerDrag(1, e)}
-                onPointerMove={moveCornerDrag}
-                onPointerUp={endCornerDrag}
-                onPointerCancel={endCornerDrag}
                 aria-hidden="true"
               />
               <button
@@ -323,9 +328,6 @@ export default function PageBook({ children, currentPage, onPageChange, sections
                 aria-label="Drag or click corner to turn to next page"
                 title="Drag or click corner for next page"
                 onPointerDown={(e) => beginCornerDrag(1, e)}
-                onPointerMove={moveCornerDrag}
-                onPointerUp={endCornerDrag}
-                onPointerCancel={endCornerDrag}
                 onClick={(e) => {
                   if (e.detail === 0) changePage(1)
                 }}
@@ -341,6 +343,7 @@ export default function PageBook({ children, currentPage, onPageChange, sections
               page={turningPage}
               forward={turn.forward}
               interactive={turn.interactive}
+              initialU={turn.initialU}
               tiltRad={turn.tiltRad}
               controllerRef={turnController}
               onComplete={completeTurn}

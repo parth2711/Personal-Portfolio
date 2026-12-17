@@ -13,7 +13,7 @@
   transform-style: preserve-3d;
 }
 
-.band, .backLeaf, .shadow, .castShadow {
+.band, .backLeaf, .shadow {
   position: absolute;
   left: 0;
   will-change: transform, clip-path;
@@ -23,7 +23,6 @@
   overflow: hidden;
   transform-origin: left center;
   background: var(--paper);
-  backface-visibility: hidden;
 }
 
 .band::after {
@@ -51,26 +50,15 @@
   background: linear-gradient(
     90deg,
     rgb(14 12 10 / 0.28) 0%,
-    rgb(14 12 10 / 0.11) 38%,
+    rgb(14 12 10 / 0.11) 42%,
     transparent 100%
   );
-}
-
-.castShadow {
-  background: linear-gradient(
-    90deg,
-    rgb(12 10 8 / 0.24) 0%,
-    rgb(12 10 8 / 0.1) 36%,
-    transparent 100%
-  );
-  transform-origin: left center;
 }
 
 .backLeaf {
   background:
     var(--paper-grain),
     linear-gradient(90deg, var(--paper) -42%, var(--paper-shade) 78%, var(--paper-edge) 100%);
-  box-shadow: -4px 0 18px rgb(0 0 0 / 0.12);
 }
 
 .bleedThrough {

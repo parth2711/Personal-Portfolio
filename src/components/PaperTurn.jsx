@@ -3,7 +3,7 @@ import { playPaperTurnSound } from '../audio/paperSound'
 import styles from './PaperTurn.module.css'
 
 const bandCount = 24
-const turnDuration = 600
+const turnDuration = 580
 const releaseDuration = 340
 const angleStep = Math.PI / bandCount
 const edgeOverlap = 0.65
@@ -26,7 +26,7 @@ function clipAtFold(points, edge, keepRight) {
 }
 
 function paperOutline(points, mapX, top) {
-  if (!points.length) return 'polygon(0 0, 0 0, 0 0)'
+  if (points.length < 3) return 'polygon(0 0, 0 0, 0 0)'
   return `polygon(${points.map(({ x, y }) => `${mapX(x)}px ${y - top}px`).join(', ')})`
 }
 
@@ -37,12 +37,13 @@ function createBand(index, content, radius, contentWidth, width, height) {
   band.className = `${styles.band} ${front ? styles.front : styles.back}`
   band.style.width = `${2 * radius * Math.sin(angleStep / 2) + edgeOverlap}px`
 
-  const shade = (a) => (front
-    ? 0.015 + 0.34 * (1 - Math.cos(a)) ** 2
-    : 0.04 + 0.14 * Math.sin(a) ** 2)
+  // Continuous shading across front (0..PI/2) and back (PI/2..PI) of the curl
+  const shade = (a) => (a <= Math.PI / 2
+    ? 0.012 + 0.28 * (1 - Math.cos(a)) ** 2
+    : 0.05 + 0.24 * Math.sin(a) ** 2)
   const crestHighlight = front
-    ? Math.max(0, Math.sin(angle * 1.45)) * 0.18
-    : Math.max(0, Math.sin((angle - Math.PI / 2) * 1.2)) * 0.08
+    ? Math.max(0, Math.sin(angle * 1.45)) * 0.09
+    : 0
 
   band.style.setProperty('--shade-start', shade(angle).toFixed(4))
   band.style.setProperty('--shade-end', shade(angle + angleStep).toFixed(4))
@@ -63,7 +64,6 @@ function createBand(index, content, radius, contentWidth, width, height) {
 }
 
 function easePaperTurn(t) {
-  // Brisk initial paper peel followed by a gentle settle onto the desk.
   const smooth = t * t * (3 - 2 * t)
   const settle = 1 - Math.pow(1 - t, 2.5)
   return smooth * 0.35 + settle * 0.65
@@ -74,6 +74,7 @@ export default function PaperTurn({
   page,
   forward,
   interactive = false,
+  initialU,
   tiltRad = 9.5 * Math.PI / 180,
   controllerRef,
   onComplete,
@@ -81,8 +82,9 @@ export default function PaperTurn({
   const foldRef = useRef(null)
   const bandsRef = useRef(null)
   const shadowRef = useRef(null)
-  const castRef = useRef(null)
   const backRef = useRef(null)
+  const onCompleteRef = useRef(onComplete)
+  onCompleteRef.current = onComplete
 
   useLayoutEffect(() => {
     const face = sheets.current[page]
@@ -91,17 +93,17 @@ export default function PaperTurn({
     const height = face?.clientHeight || 0
     const layer = bandsRef.current
     const shadow = shadowRef.current
-    const cast = castRef.current
     const back = backRef.current
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
     if (!width || !height || !face?.firstElementChild || motion.matches) {
-      onComplete(true)
+      onCompleteRef.current(true)
       return
     }
 
-    const radius = Math.max(24, Math.min(64, width * 0.062))
+    const radius = Math.max(24, Math.min(62, width * 0.06))
     const arcLength = Math.PI * radius
+    const shadowWidth = radius * 2.25
     const cosine = Math.cos(tiltRad)
     const sine = Math.sin(tiltRad)
     const centerX = width / 2
@@ -135,30 +137,28 @@ export default function PaperTurn({
     )
     layer.append(...bands.map(({ band }) => band))
 
-    for (const element of [shadow, cast, back, ...bands.map(({ band }) => band)]) {
+    for (const element of [shadow, back, ...bands.map(({ band }) => band)]) {
       element.style.top = `${top}px`
       element.style.height = `${bottom - top}px`
     }
-    shadow.style.width = `${radius * 2.15}px`
-    cast.style.width = `${radius * 2.7}px`
+    shadow.style.width = `${shadowWidth}px`
     back.style.width = `${right - left}px`
 
-    let currentU = forward ? 0 : 1
+    const startU = initialU ?? (forward ? 0 : 1)
+    let currentU = startU
 
     function draw(u) {
       const clamped = Math.max(0, Math.min(1, u))
       currentU = clamped
-      const crease = right - clamped * (right - left + 2.15 * radius)
+      const crease = right - clamped * (right - left + arcLength)
       const topBoundary = centerX + (crease - centerX + centerY * sine) / cosine
       const bottomBoundary = topBoundary - height * sine / cosine
       flatSheet.style.clipPath = `polygon(0 0, ${Math.max(0, topBoundary)}px 0, ${Math.max(0, bottomBoundary)}px 100%, 0 100%)`
 
       shadow.style.transform = `translateX(${crease}px)`
       shadow.style.opacity = Math.min(1, Math.max(0, (right - crease) / radius))
-
-      const liftArc = Math.sin(clamped * Math.PI)
-      cast.style.transform = `translateX(${crease + radius * 0.35}px) scaleX(${0.75 + 0.55 * liftArc})`
-      cast.style.opacity = (liftArc * 0.92).toFixed(3)
+      const shadowOutline = clipAtFold(clipAtFold(corners, crease, true), crease + shadowWidth, false)
+      shadow.style.clipPath = paperOutline(shadowOutline, (coordU) => coordU - crease, top)
 
       for (const { band, ink, angle } of bands) {
         const start = Math.max(left, crease + radius * angle)
@@ -197,7 +197,7 @@ export default function PaperTurn({
       const span = toU - fromU
       if (Math.abs(span) < 0.002) {
         draw(toU)
-        onComplete(willCommit)
+        onCompleteRef.current(willCommit)
         return
       }
       function tick(now) {
@@ -205,7 +205,7 @@ export default function PaperTurn({
         const t = Math.min(1, (now - startTime) / durationMs)
         const eased = easePaperTurn(t)
         draw(fromU + span * eased)
-        if (t >= 1) onComplete(willCommit)
+        if (t >= 1) onCompleteRef.current(willCommit)
         else frame = requestAnimationFrame(tick)
       }
       frame = requestAnimationFrame(tick)
@@ -228,14 +228,14 @@ export default function PaperTurn({
       }
     }
 
-    draw(forward ? 0 : 1)
+    draw(startU)
 
     if (!interactive) {
       playPaperTurnSound(1)
-      animateRange(forward ? 0 : 1, forward ? 1 : 0, turnDuration, true)
+      animateRange(startU, forward ? 1 : 0, turnDuration, true)
     }
 
-    const handleAbort = () => onComplete(true)
+    const handleAbort = () => onCompleteRef.current(true)
     motion.addEventListener('change', handleAbort)
     window.addEventListener('resize', handleAbort)
 
@@ -248,12 +248,11 @@ export default function PaperTurn({
       layer.replaceChildren()
       back.replaceChildren()
     }
-  }, [controllerRef, forward, interactive, onComplete, page, sheets, tiltRad])
+  }, [controllerRef, forward, initialU, interactive, page, sheets, tiltRad])
 
   return (
     <div className={styles.turn} aria-hidden="true" inert="">
       <div className={styles.fold} ref={foldRef}>
-        <div className={styles.castShadow} ref={castRef} />
         <div className={styles.shadow} ref={shadowRef} />
         <div className={styles.bands} ref={bandsRef} />
         <div className={styles.backLeaf} ref={backRef} />

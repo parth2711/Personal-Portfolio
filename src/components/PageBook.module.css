@@ -111,6 +111,7 @@
   background: transparent;
   cursor: grab;
   touch-action: none;
+  filter: drop-shadow(0 -2px 5px rgb(0 0 0 / 0.14));
 }
 
 .cornerCue:active { cursor: grabbing; }
@@ -121,36 +122,34 @@
 .cornerDogEar {
   position: absolute;
   bottom: 0;
-  width: 1.55rem;
-  height: 1.55rem;
-  transition: width 220ms ease, height 220ms ease, box-shadow 220ms ease;
+  width: 1.45rem;
+  height: 1.45rem;
+  transition: width 220ms ease, height 220ms ease;
   pointer-events: none;
 }
 
 .cornerNext .cornerDogEar {
   right: 0;
-  background: linear-gradient(135deg, var(--paper-shade) 46%, var(--rule) 50%, var(--desk) 51%);
-  box-shadow: -3px -3px 8px rgb(0 0 0 / 0.14);
+  clip-path: polygon(100% 0, 0 100%, 100% 100%);
+  background: linear-gradient(135deg, var(--paper-shade) 44%, var(--rule) 49%, var(--desk) 52%);
 }
 
 .cornerPrev .cornerDogEar {
   left: 0;
-  background: linear-gradient(225deg, var(--paper-shade) 46%, var(--rule) 50%, var(--desk) 51%);
-  box-shadow: 3px -3px 8px rgb(0 0 0 / 0.14);
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
+  background: linear-gradient(225deg, var(--paper-shade) 44%, var(--rule) 49%, var(--desk) 52%);
+}
+
+.stage[data-turning='true'] .cornerCue,
+.stage[data-turning='true'] .edgeZone {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .cornerCue:hover .cornerDogEar,
 .cornerCue:focus-visible .cornerDogEar {
-  width: 2.45rem;
-  height: 2.45rem;
-}
-
-.cornerNext:hover .cornerDogEar {
-  box-shadow: -6px -6px 14px rgb(0 0 0 / 0.18);
-}
-
-.cornerPrev:hover .cornerDogEar {
-  box-shadow: 6px -6px 14px rgb(0 0 0 / 0.18);
+  width: 2.35rem;
+  height: 2.35rem;
 }
 
 /* Edge grab zones for intuitive drag-from-edge */
