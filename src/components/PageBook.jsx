@@ -5,6 +5,7 @@ import styles from './PageBook.module.css'
 const edgeTolerance = 2
 
 function canScroll(sheet, direction) {
+  if (!sheet) return false
   return direction > 0
     ? sheet.scrollHeight - sheet.clientHeight - sheet.scrollTop > edgeTolerance
     : sheet.scrollTop > edgeTolerance
@@ -19,16 +20,18 @@ export default function PageBook({ children, currentPage, onPageChange, sections
   const [turn, setTurn] = useState(null)
   const stageRef = useRef(null)
   const sheets = useRef([])
+  const turnController = useRef(null)
+  const drag = useRef(null)
   const restoreFocus = useRef(false)
   const touch = useRef(null)
   const wheel = useRef({ delta: 0, time: 0, consumed: false })
   const pageCount = sections.length
   const turningPage = turn && (turn.forward ? turn.from : turn.to)
 
-  function changePage(direction) {
+  const changePage = useCallback((direction) => {
     const target = visiblePage + direction
     if (!turn && target >= 0 && target < pageCount) onPageChange(target)
-  }
+  }, [onPageChange, pageCount, turn, visiblePage])
 
   useLayoutEffect(() => {
     if (turn || currentPage === visiblePage) return
@@ -38,20 +41,117 @@ export default function PageBook({ children, currentPage, onPageChange, sections
       setVisiblePage(currentPage)
       return
     }
-    setTurn({ from: visiblePage, to: currentPage, forward: currentPage > visiblePage })
+    setTurn({
+      from: visiblePage,
+      to: currentPage,
+      forward: currentPage > visiblePage,
+      interactive: false,
+      tiltRad: 9.5 * Math.PI / 180,
+    })
   }, [currentPage, turn, visiblePage])
 
   useLayoutEffect(() => {
     if (!turn && currentPage === visiblePage && restoreFocus.current) {
-      stageRef.current.focus({ preventScroll: true })
+      stageRef.current?.focus({ preventScroll: true })
       restoreFocus.current = false
     }
   }, [currentPage, turn, visiblePage])
 
-  const completeTurn = useCallback(() => {
-    setVisiblePage(turn.to)
+  const completeTurn = useCallback((committed = true) => {
+    if (!turn) return
+    const target = turn.to
     setTurn(null)
-  }, [turn])
+    if (committed) {
+      setVisiblePage(target)
+      if (target !== currentPage) onPageChange(target)
+    }
+  }, [currentPage, onPageChange, turn])
+
+  // Interactive drag-to-turn from corners or outer paper edges
+  function beginCornerDrag(direction, event) {
+    if (turn || event.button !== 0) return
+    const target = visiblePage + direction
+    if (target < 0 || target >= pageCount) return
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onPageChange(target)
+      return
+    }
+
+    const stage = stageRef.current
+    if (!stage) return
+    const rect = stage.getBoundingClientRect()
+    const grabRatio = Math.max(0.15, Math.min(0.88, (event.clientY - rect.top) / Math.max(1, rect.height)))
+    const tiltRad = (4.5 + grabRatio * 8) * Math.PI / 180
+    const forward = direction > 0
+
+    event.currentTarget.setPointerCapture?.(event.pointerId)
+    drag.current = {
+      pointerId: event.pointerId,
+      forward,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastTime: performance.now(),
+      startTime: performance.now(),
+      vx: 0,
+      width: Math.max(260, rect.width * 0.72),
+    }
+
+    setTurn({
+      from: visiblePage,
+      to: target,
+      forward,
+      interactive: true,
+      tiltRad,
+    })
+  }
+
+  function moveCornerDrag(event) {
+    const state = drag.current
+    if (!state || event.pointerId !== state.pointerId) return
+    const now = performance.now()
+    const dt = Math.max(8, now - state.lastTime)
+    state.vx = (event.clientX - state.lastX) / dt
+    state.lastX = event.clientX
+    state.lastTime = now
+
+    const dx = event.clientX - state.startX
+    const u = state.forward
+      ? Math.max(0.015, Math.min(0.99, -dx / state.width + 0.02))
+      : Math.max(0.015, Math.min(0.99, 1 - dx / state.width - 0.02))
+
+    turnController.current?.setProgress(u)
+  }
+
+  function endCornerDrag(event) {
+    const state = drag.current
+    if (!state || event.pointerId !== state.pointerId) return
+    drag.current = null
+    event.currentTarget.releasePointerCapture?.(event.pointerId)
+
+    const ctrl = turnController.current
+    if (!ctrl) {
+      setTurn(null)
+      return
+    }
+
+    const elapsed = performance.now() - state.startTime
+    const moved = Math.hypot(event.clientX - state.startX, event.clientY - state.startY)
+    const u = ctrl.getProgress()
+
+    let willCommit
+    if (moved < 8 && elapsed < 320) {
+      willCommit = true
+    } else if (state.forward) {
+      willCommit = u > 0.28 || state.vx < -0.38
+    } else {
+      willCommit = u < 0.72 || state.vx > 0.38
+    }
+
+    const targetU = state.forward ? (willCommit ? 1 : 0) : (willCommit ? 0 : 1)
+    ctrl.release(targetU, willCommit)
+  }
 
   useEffect(() => {
     function handleKey(event) {
@@ -146,51 +246,130 @@ export default function PageBook({ children, currentPage, onPageChange, sections
     }
   }
 
+  const pagesAhead = pageCount - 1 - visiblePage
+
   return (
     <div className={styles.reader}>
-      <main
-        ref={stageRef}
-        id="portfolio"
-        className={styles.stage}
-        aria-label={sections[visiblePage]}
-        tabIndex={-1}
-        onWheel={handleWheel}
-        onTouchStart={startTouch}
-        onTouchEnd={endTouch}
-        onTouchCancel={() => { touch.current = null }}
-      >
-        {Children.map(children, (page, index) => {
-          const shown = index === visiblePage || index === turn?.to
-          const interactive = !turn && index === visiblePage
+      <div className={styles.stageFrame} style={{ '--pages-ahead': pagesAhead }}>
+        <main
+          ref={stageRef}
+          id="portfolio"
+          className={styles.stage}
+          aria-label={sections[visiblePage]}
+          tabIndex={-1}
+          onWheel={handleWheel}
+          onTouchStart={startTouch}
+          onTouchEnd={endTouch}
+          onTouchCancel={() => { touch.current = null }}
+        >
+          {Children.map(children, (page, index) => {
+            const shown = index === visiblePage || index === turn?.to
+            const interactiveSheet = !turn && index === visiblePage
 
-          return (
-            <div
-              className={index === turningPage ? `${styles.sheet} ${styles.turningSheet}` : styles.sheet}
-              hidden={!shown}
-              inert={interactive ? undefined : ''}
-            >
-              <div ref={(element) => { sheets.current[index] = element }} className={styles.sheetFace}>
-                {page}
+            return (
+              <div
+                className={index === turningPage ? `${styles.sheet} ${styles.turningSheet}` : styles.sheet}
+                hidden={!shown}
+                inert={interactiveSheet ? undefined : ''}
+              >
+                <div ref={(element) => { sheets.current[index] = element }} className={styles.sheetFace}>
+                  {page}
+                </div>
               </div>
-            </div>
-          )
-        })}
-        {turn && (
-          <PaperTurn
-            sheets={sheets}
-            page={turningPage}
-            forward={turn.forward}
-            onComplete={completeTurn}
-          />
-        )}
-      </main>
+            )
+          })}
+
+          {visiblePage > 0 && (
+            <>
+              <div
+                className={`${styles.edgeZone} ${styles.edgeLeft}`}
+                onPointerDown={(e) => beginCornerDrag(-1, e)}
+                onPointerMove={moveCornerDrag}
+                onPointerUp={endCornerDrag}
+                onPointerCancel={endCornerDrag}
+                aria-hidden="true"
+              />
+              <button
+                type="button"
+                className={`${styles.cornerCue} ${styles.cornerPrev}`}
+                aria-label="Drag or click corner to turn to previous page"
+                title="Drag or click for previous page"
+                onPointerDown={(e) => beginCornerDrag(-1, e)}
+                onPointerMove={moveCornerDrag}
+                onPointerUp={endCornerDrag}
+                onPointerCancel={endCornerDrag}
+                onClick={(e) => {
+                  if (e.detail === 0) changePage(-1)
+                }}
+              >
+                <span className={styles.cornerDogEar} aria-hidden="true" />
+              </button>
+            </>
+          )}
+
+          {visiblePage < pageCount - 1 && (
+            <>
+              <div
+                className={`${styles.edgeZone} ${styles.edgeRight}`}
+                onPointerDown={(e) => beginCornerDrag(1, e)}
+                onPointerMove={moveCornerDrag}
+                onPointerUp={endCornerDrag}
+                onPointerCancel={endCornerDrag}
+                aria-hidden="true"
+              />
+              <button
+                type="button"
+                className={`${styles.cornerCue} ${styles.cornerNext}`}
+                aria-label="Drag or click corner to turn to next page"
+                title="Drag or click corner for next page"
+                onPointerDown={(e) => beginCornerDrag(1, e)}
+                onPointerMove={moveCornerDrag}
+                onPointerUp={endCornerDrag}
+                onPointerCancel={endCornerDrag}
+                onClick={(e) => {
+                  if (e.detail === 0) changePage(1)
+                }}
+              >
+                <span className={styles.cornerDogEar} aria-hidden="true" />
+              </button>
+            </>
+          )}
+
+          {turn && (
+            <PaperTurn
+              sheets={sheets}
+              page={turningPage}
+              forward={turn.forward}
+              interactive={turn.interactive}
+              tiltRad={turn.tiltRad}
+              controllerRef={turnController}
+              onComplete={completeTurn}
+            />
+          )}
+        </main>
+      </div>
 
       <nav className={styles.controls} aria-label="Page controls">
         <p className={styles.folio} aria-live="polite" aria-atomic="true">
           <span className={styles.pageNumber}>Page {visiblePage + 1} of {pageCount}</span>
           <span className={styles.sectionName}>{sections[visiblePage]}</span>
+          <span className={styles.dragHint}>Drag page corner or press ← →</span>
         </p>
         {readingControl}
+        <div className={styles.pageDots} aria-label="Jump to page">
+          {sections.map((title, index) => (
+            <button
+              key={title}
+              type="button"
+              className={styles.pageDot}
+              aria-label={`Page ${index + 1}: ${title}`}
+              aria-current={index === visiblePage ? 'page' : undefined}
+              onClick={() => onPageChange(index)}
+            >
+              {index + 1}
+            </button>
+          ))}
+        </div>
         <div className={styles.buttons}>
           <button type="button" aria-label="Previous page" onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 0}>
             <span aria-hidden="true">←</span> <span>Previous</span>

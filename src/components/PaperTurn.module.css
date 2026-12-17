@@ -1,10 +1,10 @@
 .turn {
   position: absolute;
-  z-index: 2;
+  z-index: 4;
   inset: 0;
   pointer-events: none;
-  perspective: clamp(780px, 145vw, 1700px);
-  perspective-origin: 56% 50%;
+  perspective: clamp(880px, 145vw, 1900px);
+  perspective-origin: 54% 50%;
 }
 
 .fold, .bands {
@@ -13,36 +13,68 @@
   transform-style: preserve-3d;
 }
 
-.band, .backLeaf, .shadow {
+.band, .backLeaf, .shadow, .castShadow {
   position: absolute;
   left: 0;
+  will-change: transform, clip-path;
 }
 
 .band {
   overflow: hidden;
   transform-origin: left center;
   background: var(--paper);
+  backface-visibility: hidden;
 }
 
 .band::after {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(90deg, rgb(24 24 24 / var(--shade-start)), rgb(24 24 24 / var(--shade-end)));
+  background-image: linear-gradient(
+    90deg,
+    rgb(18 16 12 / var(--shade-start)) 0%,
+    rgb(255 252 244 / var(--highlight, 0)) 48%,
+    rgb(18 16 12 / var(--shade-end)) 100%
+  );
 }
 
-.back { background: var(--paper-shade); }
-.ink { position: absolute; inset: 0 auto auto 0; }
+.back {
+  background: var(--paper-shade);
+}
+
+.ink {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
 
 .shadow {
-  background: linear-gradient(90deg, rgb(24 24 24 / 0.23), rgb(24 24 24 / 0.08) 40%, transparent);
+  background: linear-gradient(
+    90deg,
+    rgb(14 12 10 / 0.28) 0%,
+    rgb(14 12 10 / 0.11) 38%,
+    transparent 100%
+  );
+}
+
+.castShadow {
+  background: linear-gradient(
+    90deg,
+    rgb(12 10 8 / 0.24) 0%,
+    rgb(12 10 8 / 0.1) 36%,
+    transparent 100%
+  );
+  transform-origin: left center;
 }
 
 .backLeaf {
-  background: linear-gradient(90deg, var(--paper) -50%, var(--paper-shade));
+  background:
+    var(--paper-grain),
+    linear-gradient(90deg, var(--paper) -42%, var(--paper-shade) 78%, var(--paper-edge) 100%);
+  box-shadow: -4px 0 18px rgb(0 0 0 / 0.12);
 }
 
 .bleedThrough {
-  opacity: 0.065;
+  opacity: 0.068;
   transform-origin: 0 0;
+  filter: blur(0.35px);
 }

@@ -1,33 +1,203 @@
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: clamp(1.6rem, 7vw, 5rem);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 2.8vw, 2.75rem);
+  align-items: start;
 }
 
-.intro p { max-width: 33ch; color: var(--muted); }
-.intro address { display: grid; justify-items: start; gap: 0.65rem; margin-top: 1.2rem; font-style: normal; }
-.intro a { color: var(--accent); font-weight: 650; overflow-wrap: anywhere; }
-.intro a:hover { color: var(--ink); }
-.profiles { display: flex; flex-wrap: wrap; gap: 0.45rem 1rem; margin-top: 1.35rem; padding: 0; list-style: none; font-size: 0.87rem; }
-.form { min-width: 0; }
-.fields { display: grid; }
-.fields label { margin-bottom: 0.35rem; font-size: 0.9rem; font-weight: 650; }
+.dispatchCard {
+  border: 1px solid var(--ink);
+  border-top: 4px solid var(--ink);
+  padding: clamp(1rem, 2.2vw, 1.65rem);
+  background: var(--paper-edge);
+}
 
-.fields input, .fields textarea {
+.dispatchTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.dispatchLead {
+  margin-top: 0.45rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.postmark {
+  padding: 0.28rem 0.65rem;
+  border: 2px solid var(--ink);
+  font: 700 0.72rem/1.2 var(--sans);
+  letter-spacing: 0.14em;
+  transform: rotate(-4deg);
+  flex-shrink: 0;
+}
+
+.form {
+  min-width: 0;
+}
+
+.fields {
+  display: grid;
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1rem;
+}
+
+.fields label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.fields input,
+.fields textarea {
   width: 100%;
-  padding: 0.5rem 0.65rem;
+  padding: 0.55rem 0.68rem;
   border: 1px solid var(--rule);
   border-radius: 0;
   background: var(--paper);
   color: var(--ink);
-  margin-bottom: 1rem;
+  margin-bottom: 0.95rem;
 }
 
-.fields textarea { resize: vertical; }
-.feedback, .error { margin-top: 0.7rem; font-size: 0.9rem; }
-.feedback { color: var(--accent); }
-.error { color: var(--error); }
+.fields input:focus,
+.fields textarea:focus {
+  border-color: var(--ink);
+}
 
-@media (max-width: 660px) {
-  .grid { grid-template-columns: 1fr; }
+.fields textarea {
+  resize: vertical;
+}
+
+.submitRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.feedback,
+.error {
+  font-size: 0.88rem;
+}
+
+.feedback {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.error {
+  color: var(--error);
+}
+
+.directoryCol {
+  border-left: 1px solid var(--rule);
+  padding-left: clamp(1rem, 2.2vw, 2rem);
+  display: grid;
+  gap: 1.2rem;
+}
+
+.address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  font-style: normal;
+}
+
+.address a {
+  font: 600 1.05rem/1.3 var(--serif);
+  overflow-wrap: anywhere;
+}
+
+.copyBtn {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--ink);
+  background: transparent;
+  font-size: 0.74rem;
+  font-weight: 650;
+}
+
+.copyBtn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.profiles {
+  list-style: none;
+  padding: 0;
+  margin-top: 0.55rem;
+  display: grid;
+}
+
+.profiles li a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+}
+
+.profiles li a:hover strong {
+  text-decoration: underline;
+}
+
+.profiles strong {
+  display: block;
+  font: 600 1.02rem/1.2 var(--serif);
+}
+
+.profiles li span {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.handle {
+  font-weight: 650;
+  color: var(--ink) !important;
+  white-space: nowrap;
+}
+
+.colophon p {
+  margin-top: 0.55rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.colophon code {
+  padding: 0.08rem 0.32rem;
+  border: 1px solid var(--rule);
+  font-size: 0.76rem;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .directoryCol {
+    border-left: 0;
+    border-top: 2px solid var(--ink);
+    padding: 1rem 0 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .fieldRow {
+    grid-template-columns: 1fr;
+  }
 }

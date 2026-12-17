@@ -1,0 +1,302 @@
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.75rem 1.5rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.filterBtn, .filterActive {
+  padding: 0.38rem 0.72rem;
+  border: 1px solid var(--rule);
+  background: transparent;
+  font: 600 0.75rem/1.3 var(--sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.filterBtn:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.filterActive {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.filterBanner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.85rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--ink);
+  background: var(--paper-edge);
+  font-size: 0.84rem;
+}
+
+.filterBanner button {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--ink);
+  background: transparent;
+  font-size: 0.74rem;
+  font-weight: 650;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 2.6vw, 2.5rem);
+  align-items: start;
+}
+
+.dispatchGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem 1.5rem;
+}
+
+.card {
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+  padding: 0.75rem 0 0.95rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.kicker {
+  font: 700 0.68rem/1.35 var(--sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.catBadge {
+  font: 600 0.65rem/1.2 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--rule);
+  color: var(--muted);
+}
+
+.card h3 {
+  margin: 0.24rem 0 0.15rem;
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.projectName {
+  font: 700 0.78rem/1.3 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.45rem;
+}
+
+.summary {
+  font: 0.97rem/1.48 var(--serif);
+  flex: 1;
+}
+
+.stackList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  padding: 0;
+  margin: 0.7rem 0 0;
+  list-style: none;
+}
+
+.stackList li {
+  font-size: 0.7rem;
+  padding: 0.15rem 0.42rem;
+  border: 1px solid var(--rule);
+  color: var(--muted);
+}
+
+.stackHighlight {
+  border-color: var(--ink) !important;
+  background: var(--ink);
+  color: var(--paper) !important;
+  font-weight: 600;
+}
+
+.cardActions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.archToggle {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.archToggle:hover { color: var(--ink); }
+
+.archBox {
+  margin-top: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border-left: 2px solid var(--ink);
+  background: var(--paper-edge);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+/* Interactive Spam Lab */
+.lab {
+  border: 1px solid var(--ink);
+  border-top: 4px solid var(--ink);
+  padding: 1rem 1.1rem;
+  background: var(--paper-edge);
+}
+
+.labHeader h3 {
+  font-size: 1.55rem;
+  margin: 0.2rem 0 0.3rem;
+  letter-spacing: -0.03em;
+}
+
+.labNote {
+  font-size: 0.82rem;
+  line-height: 1.42;
+  color: var(--muted);
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.sampleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.sampleBtn, .sampleActive {
+  padding: 0.22rem 0.48rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.sampleActive {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.labLabel {
+  display: block;
+  margin: 0.75rem 0 0.3rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.labInput {
+  width: 100%;
+  padding: 0.55rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.88rem;
+  resize: vertical;
+}
+
+.verdictBox {
+  margin-top: 0.75rem;
+  padding: 0.7rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.verdictTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.verdictStamp {
+  padding: 0.18rem 0.55rem;
+  border: 1.5px solid var(--ink);
+  font: 700 0.74rem/1.2 var(--sans);
+  letter-spacing: 0.1em;
+}
+
+.verdictStamp[data-spam='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.verdictScore {
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.meterTrack {
+  height: 5px;
+  margin-top: 0.55rem;
+  background: var(--paper-shade);
+  overflow: hidden;
+}
+
+.meterFill {
+  height: 100%;
+  background: var(--ink);
+  transition: width 180ms ease;
+}
+
+.signalInfo {
+  margin-top: 0.45rem;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.labLink {
+  display: inline-block;
+  margin-top: 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+@media (max-width: 1080px) {
+  .columns { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 680px) {
+  .dispatchGrid { grid-template-columns: 1fr; }
+}
+
