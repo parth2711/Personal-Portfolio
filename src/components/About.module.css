@@ -33,18 +33,47 @@
   font-variant-numeric: tabular-nums;
 }
 
-.personalQuote {
-  margin: 1rem 0;
-  padding: 0.7rem 0.85rem;
-  border-block: 1px solid var(--ink);
-  font: italic 1rem/1.45 var(--serif);
+.offHours {
+  margin-top: 0.9rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.offHoursLabel {
+  display: block;
+  font: 700 0.68rem/1.3 var(--sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.2rem;
+}
+
+.offHours p {
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+.statStrip {
+  margin-top: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.statStrip strong {
+  display: block;
+  font: 700 1.75rem/1 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+
+.statStrip span {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  color: var(--muted);
 }
 
 .resumeBox {
   margin-top: 1rem;
-  padding: 0.85rem;
-  border: 1px solid var(--rule);
-  background: var(--paper-edge);
 }
 
 .resumeNote {
@@ -72,9 +101,29 @@
   flex: 1;
 }
 
+.quizMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .quizScore {
   font: 700 0.74rem/1.3 var(--sans);
   font-variant-numeric: tabular-nums;
+}
+
+.quizReset {
+  padding: 0.12rem 0.4rem;
+  border: 1px solid var(--rule);
+  background: transparent;
+  font-size: 0.68rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.quizReset:hover {
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
 .quizList {

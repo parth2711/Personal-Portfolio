@@ -10,7 +10,7 @@ export default function Certifications() {
           <li className={styles.row} key={title}>
             <div>
               <strong>{title}</strong>
-              <p>{topics.join(' · ')}</p>
+              <p>{topics.join(', ')}</p>
             </div>
             <p className={styles.meta}><span>{issuer}</span> <time>{year}</time></p>
           </li>

@@ -5,6 +5,7 @@
   pointer-events: none;
   perspective: clamp(880px, 145vw, 1900px);
   perspective-origin: 54% 50%;
+  contain: layout style;
 }
 
 .fold, .bands {
@@ -17,6 +18,7 @@
   position: absolute;
   left: 0;
   will-change: transform, clip-path;
+  contain: layout style paint;
 }
 
 .band {
@@ -49,20 +51,17 @@
 .shadow {
   background: linear-gradient(
     90deg,
-    rgb(14 12 10 / 0.28) 0%,
-    rgb(14 12 10 / 0.11) 42%,
+    rgb(14 12 10 / 0.25) 0%,
+    rgb(14 12 10 / 0.09) 42%,
     transparent 100%
   );
 }
 
 .backLeaf {
-  background:
-    var(--paper-grain),
-    linear-gradient(90deg, var(--paper) -42%, var(--paper-shade) 78%, var(--paper-edge) 100%);
+  background: linear-gradient(90deg, var(--paper) -42%, var(--paper-shade) 78%, var(--paper-edge) 100%);
 }
 
 .bleedThrough {
-  opacity: 0.068;
+  opacity: 0.055;
   transform-origin: 0 0;
-  filter: blur(0.35px);
 }

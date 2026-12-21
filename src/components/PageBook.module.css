@@ -56,29 +56,10 @@
   overflow: clip;
   background: var(--paper);
   border: 1px solid var(--rule);
+  contain: layout style;
 }
 
 .stage:focus-visible { outline-offset: 4px; }
-
-.stage::after {
-  content: '';
-  position: absolute;
-  z-index: 5;
-  inset: -12%;
-  pointer-events: none;
-  background: linear-gradient(113deg, transparent 47%, var(--paper-light) 62%, transparent 72%);
-  animation: page-light 27s ease-in-out infinite alternate;
-}
-
-@keyframes page-light {
-  from { transform: translateX(-5%); }
-  to { transform: translateX(5%); }
-}
-
-:global(html[data-ambient='paused']) .stage::after { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) {
-  .stage::after { animation: none; }
-}
 
 .sheet {
   position: absolute;
@@ -89,12 +70,12 @@
   position: absolute;
   inset: 0;
   background-color: var(--paper);
-  background-image: var(--paper-grain);
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-color: var(--rule) var(--paper);
   scrollbar-width: thin;
   touch-action: pan-y pinch-zoom;
+  contain: layout style paint;
 }
 
 .turningSheet { z-index: 2; }
@@ -111,7 +92,6 @@
   background: transparent;
   cursor: grab;
   touch-action: none;
-  filter: drop-shadow(0 -2px 5px rgb(0 0 0 / 0.14));
 }
 
 .cornerCue:active { cursor: grabbing; }
@@ -238,6 +218,18 @@
 
 .buttons button:enabled:hover { color: var(--accent); background: var(--paper); }
 .buttons button span[aria-hidden] { font-size: 1.05rem; }
+
+.bombFolio {
+  color: var(--muted);
+  opacity: 0.65;
+  transition: opacity 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.bombFolio:hover {
+  opacity: 1;
+  color: #b91c1c !important;
+  transform: scale(1.12);
+}
 
 @media (max-width: 900px) {
   .dragHint { display: none; }

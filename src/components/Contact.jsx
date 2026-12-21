@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import emailjs from '@emailjs/browser'
 import { personalInfo, profiles } from '../data/portfolio'
+import Magnet from './ui/Magnet'
+import SpotlightCard from './ui/SpotlightCard'
 import styles from './Contact.module.css'
 
-export default function Contact() {
+export default function Contact({ unlockedCount = 0, totalSecrets = 5 }) {
   const [status, setStatus] = useState('idle')
   const [copiedEmail, setCopiedEmail] = useState(false)
+  const [showHint, setShowHint] = useState(false)
 
   async function send(event) {
     event.preventDefault()
@@ -52,7 +55,7 @@ export default function Contact() {
     <section id="contact" className="sheet-section" aria-labelledby="contact-title">
       <header className="section-masthead">
         <div className="section-kicker-bar">
-          <span>Section D · Letters to the Editor &amp; Classifieds</span>
+          <span>Correspondence &amp; Directory</span>
           <span>Open to Internships &amp; Collaborations</span>
         </div>
         <h2 id="contact-title" className="section-title">Dispatch &amp; Contact</h2>
@@ -60,7 +63,7 @@ export default function Contact() {
 
       <div className={styles.grid}>
         <div className={styles.formCol}>
-          <div className={styles.dispatchCard}>
+          <SpotlightCard className={styles.dispatchCard}>
             <div className={styles.dispatchTop}>
               <div>
                 <h3 className="subheading">Send a Dispatch</h3>
@@ -90,9 +93,11 @@ export default function Contact() {
               </div>
 
               <div className={styles.submitRow}>
-                <button className="action" type="submit" disabled={status === 'sending'}>
-                  {status === 'sending' ? 'Transmitting…' : 'Transmit dispatch'}
-                </button>
+                <Magnet strength={0.2}>
+                  <button className="action" type="submit" disabled={status === 'sending'}>
+                    {status === 'sending' ? 'Transmitting…' : 'Transmit dispatch'}
+                  </button>
+                </Magnet>
                 {status === 'sent' && (
                   <p className={styles.feedback} role="status">Your dispatch was delivered.</p>
                 )}
@@ -106,7 +111,7 @@ export default function Contact() {
                 )}
               </div>
             </form>
-          </div>
+          </SpotlightCard>
         </div>
 
         <aside className={styles.directoryCol} aria-label="Public directory and edition colophon">
@@ -130,7 +135,7 @@ export default function Contact() {
                       <strong>{name}</strong>
                       <span>{beat}</span>
                     </div>
-                    <span className={styles.handle}>{handle} ↗</span>
+                    <span className={styles.handle}>{handle}</span>
                   </a>
                 </li>
               ))}
@@ -140,8 +145,19 @@ export default function Contact() {
           <div className={styles.colophon}>
             <h3 className="subheading">Edition Colophon</h3>
             <p>
-              Typeset in <em>Baskervville</em> &amp; <em>Instrument Sans</em>. Drag any page corner to peel and turn sheets, use <code>←</code> / <code>→</code> keys, or invite a friend with <strong>Read together</strong> in the folio bar below.
+              Typeset in <em>Baskervville</em> &amp; <em>Instrument Sans</em>. Drag any page corner to peel and turn sheets, press <code>Ctrl K</code> for the Command Desk, or invite a friend with <strong>Read together</strong> below.
             </p>
+            <div className={styles.secretsRow}>
+              <span>Pressroom Secrets: <strong>{unlockedCount}/{totalSecrets}</strong></span>
+              <button type="button" className={styles.hintBtn} onClick={() => setShowHint((v) => !v)}>
+                {showHint ? 'Hide clues' : 'Clues'}
+              </button>
+            </div>
+            {showHint && (
+              <p className={styles.clues}>
+                Try triple-clicking the Front Page masthead, clicking the DevAct pull-quote, opening <code>Ctrl K</code>, or entering the Konami code.
+              </p>
+            )}
           </div>
         </aside>
       </div>

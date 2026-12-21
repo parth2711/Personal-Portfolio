@@ -2,9 +2,9 @@ import { useLayoutEffect, useRef } from 'react'
 import { playPaperTurnSound } from '../audio/paperSound'
 import styles from './PaperTurn.module.css'
 
-const bandCount = 24
-const turnDuration = 580
-const releaseDuration = 340
+const bandCount = 16
+const turnDuration = 540
+const releaseDuration = 320
 const angleStep = Math.PI / bandCount
 const edgeOverlap = 0.65
 

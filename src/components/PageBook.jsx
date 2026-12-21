@@ -1,5 +1,6 @@
 import { Children, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import PaperTurn from './PaperTurn'
+import { BombIcon } from './BombBlast'
 import styles from './PageBook.module.css'
 
 const edgeTolerance = 2
@@ -15,7 +16,7 @@ function isEditing(target) {
   return target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')
 }
 
-export default function PageBook({ children, currentPage, onPageChange, sections, readingControl }) {
+export default function PageBook({ children, currentPage, onPageChange, sections, readingControl, onDetonate }) {
   const [visiblePage, setVisiblePage] = useState(currentPage)
   const [turn, setTurn] = useState(null)
   const stageRef = useRef(null)
@@ -374,6 +375,15 @@ export default function PageBook({ children, currentPage, onPageChange, sections
           ))}
         </div>
         <div className={styles.buttons}>
+          <button
+            type="button"
+            className={styles.bombFolio}
+            onClick={onDetonate}
+            aria-label="Detonate website"
+            title="Self-destruct"
+          >
+            <BombIcon size={15} />
+          </button>
           <button type="button" aria-label="Previous page" onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 0}>
             <span aria-hidden="true">←</span> <span>Previous</span>
           </button>

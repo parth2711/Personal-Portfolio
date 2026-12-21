@@ -2,6 +2,20 @@
   padding: clamp(0.85rem, 2.2vw, 1.5rem) var(--gutter) clamp(1.5rem, 3vw, 2.25rem);
 }
 
+.extraBanner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.35rem 0.75rem;
+  margin-bottom: 0.6rem;
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 0.7rem/1.3 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
 .masthead {
   border-top: 4px solid var(--ink);
   padding-top: 0.45rem;
@@ -21,14 +35,16 @@
 .earBox {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: 0.15rem;
   padding: 0.35rem 0.55rem;
   border: 1px solid var(--rule);
   justify-self: start;
+  font-variant-numeric: tabular-nums;
 }
 
 .earRight {
   justify-self: end;
+  align-items: flex-end;
   text-align: right;
 }
 
@@ -37,10 +53,35 @@
   font-weight: 700;
 }
 
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 0.25em;
+}
+
+.statusWire {
+  margin-top: 0.55rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--rule);
+  background: var(--paper-edge);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.statusWire strong { color: var(--ink); }
+
 .motto {
   font-family: var(--serif);
   font-style: italic;
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   letter-spacing: 0.01em;
   text-transform: none;
   color: var(--muted);
@@ -52,6 +93,7 @@
   text-align: center;
   font: bold clamp(3.1rem, 9.6vw, 8.25rem)/0.96 var(--serif);
   letter-spacing: -0.06em;
+  user-select: none;
 }
 
 .imprint {
@@ -67,9 +109,7 @@
   text-transform: uppercase;
 }
 
-.imprintCenter {
-  text-align: center;
-}
+.imprintCenter { text-align: center; }
 
 .jumpLinks {
   display: flex;
@@ -91,9 +131,7 @@
   text-underline-offset: 0.25em;
 }
 
-.jumpLinks button:hover {
-  text-decoration-color: var(--ink);
-}
+.jumpLinks button:hover { text-decoration-color: var(--ink); }
 
 @media (max-width: 860px) {
   .ears { grid-template-columns: 1fr 1fr; }
@@ -104,5 +142,5 @@
 
 @media (max-width: 540px) {
   .ears { grid-template-columns: 1fr; }
-  .earBox, .earRight { justify-self: stretch; text-align: left; }
+  .earBox, .earRight { justify-self: stretch; align-items: flex-start; text-align: left; }
 }

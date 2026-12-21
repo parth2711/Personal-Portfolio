@@ -41,8 +41,7 @@
   gap: 0.6rem;
   padding: 0.55rem 0.85rem;
   margin-bottom: 1rem;
-  border: 1px solid var(--ink);
-  background: var(--paper-edge);
+  border-block: 1px solid var(--ink);
   font-size: 0.84rem;
 }
 
@@ -64,10 +63,11 @@
 .dispatchGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.15rem 1.5rem;
+  gap: 1.25rem 1.75rem;
+  align-items: stretch;
 }
 
-.card {
+.storyCell {
   border-top: 2px solid var(--ink);
   border-bottom: 1px solid var(--rule);
   padding: 0.75rem 0 0.95rem;
@@ -75,69 +75,30 @@
   flex-direction: column;
 }
 
-.cardTop {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.5rem;
-}
-
-.kicker {
-  font: 700 0.68rem/1.35 var(--sans);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.catBadge {
-  font: 600 0.65rem/1.2 var(--sans);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 0.15rem 0.4rem;
-  border: 1px solid var(--rule);
-  color: var(--muted);
-}
-
-.card h3 {
-  margin: 0.24rem 0 0.15rem;
+.storyCell h3 {
+  margin: 0 0 0.2rem;
   font-size: clamp(1.35rem, 2vw, 1.75rem);
   line-height: 1.08;
   letter-spacing: -0.035em;
 }
 
 .projectName {
-  font: 700 0.78rem/1.3 var(--sans);
+  font: 700 0.74rem/1.3 var(--sans);
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  margin-bottom: 0.45rem;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
 }
 
 .summary {
-  font: 0.97rem/1.48 var(--serif);
+  font: 0.98rem/1.5 var(--serif);
   flex: 1;
 }
 
-.stackList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-  padding: 0;
-  margin: 0.7rem 0 0;
-  list-style: none;
-}
-
-.stackList li {
-  font-size: 0.7rem;
-  padding: 0.15rem 0.42rem;
-  border: 1px solid var(--rule);
+.stackLine {
+  margin-top: 0.65rem;
+  font-size: 0.76rem;
   color: var(--muted);
-}
-
-.stackHighlight {
-  border-color: var(--ink) !important;
-  background: var(--ink);
-  color: var(--paper) !important;
-  font-weight: 600;
 }
 
 .cardActions {
@@ -145,7 +106,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
-  margin-top: 0.75rem;
+  margin-top: 0.65rem;
   font-size: 0.78rem;
   font-weight: 600;
 }
@@ -156,36 +117,67 @@
   background: transparent;
   color: var(--muted);
   font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 .archToggle:hover { color: var(--ink); }
 
 .archBox {
   margin-top: 0.6rem;
-  padding: 0.55rem 0.7rem;
-  border-left: 2px solid var(--ink);
-  background: var(--paper-edge);
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--rule);
   font-size: 0.84rem;
   line-height: 1.45;
+  color: var(--muted);
+}
+
+.archBox strong { color: var(--ink); }
+
+.hiddenNightSlot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0.75rem 0;
+}
+
+.nightWhisper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  opacity: 0.24;
+  font: 600 0.7rem/1.2 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: opacity 220ms ease, color 220ms ease;
+}
+
+.nightWhisper:hover,
+.nightWhisper:focus-visible {
+  opacity: 0.92;
+  color: var(--ink);
 }
 
 /* Interactive Spam Lab */
 .lab {
-  border: 1px solid var(--ink);
-  border-top: 4px solid var(--ink);
-  padding: 1rem 1.1rem;
-  background: var(--paper-edge);
+  border-top: 3px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+  padding: 0.85rem 0 1rem;
 }
 
 .labHeader h3 {
   font-size: 1.55rem;
-  margin: 0.2rem 0 0.3rem;
+  margin: 0 0 0.3rem;
   letter-spacing: -0.03em;
 }
 
 .labNote {
-  font-size: 0.82rem;
-  line-height: 1.42;
+  font-size: 0.84rem;
+  line-height: 1.45;
   color: var(--muted);
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--rule);
@@ -236,9 +228,8 @@
 
 .verdictBox {
   margin-top: 0.75rem;
-  padding: 0.7rem;
-  border: 1px solid var(--rule);
-  background: var(--paper);
+  padding: 0.7rem 0;
+  border-block: 1px solid var(--rule);
 }
 
 .verdictTop {
@@ -299,4 +290,3 @@
 @media (max-width: 680px) {
   .dispatchGrid { grid-template-columns: 1fr; }
 }
-

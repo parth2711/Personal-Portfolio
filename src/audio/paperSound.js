@@ -98,3 +98,110 @@ export function playPaperTurnSound(intensity = 1) {
   }
 }
 
+/**
+ * Synthesize a fuse hiss followed by a sub-bass detonation and crackling debris tail.
+ */
+export function playExplosionSound() {
+  if (isSoundMuted()) return
+  if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+  const audio = getContext()
+  if (!audio) return
+
+  try {
+    const now = audio.currentTime
+    const impact = now + 0.18
+
+    // Brief sizzling fuse spark (0 -> 0.18s)
+    const fuseLen = Math.floor(audio.sampleRate * 0.18)
+    const fuseBuf = audio.createBuffer(1, fuseLen, audio.sampleRate)
+    const fuseData = fuseBuf.getChannelData(0)
+    for (let i = 0; i < fuseLen; i++) {
+      fuseData[i] = (Math.random() * 2 - 1) * 0.25
+    }
+    const fuseSrc = audio.createBufferSource()
+    fuseSrc.buffer = fuseBuf
+    const fuseBp = audio.createBiquadFilter()
+    fuseBp.type = 'bandpass'
+    fuseBp.frequency.setValueAtTime(3400, now)
+    fuseBp.Q.value = 1.4
+    const fuseGain = audio.createGain()
+    fuseGain.gain.setValueAtTime(0.08, now)
+    fuseGain.gain.linearRampToValueAtTime(0.22, impact)
+    fuseSrc.connect(fuseBp)
+    fuseBp.connect(fuseGain)
+    fuseGain.connect(audio.destination)
+    fuseSrc.start(now)
+    fuseSrc.stop(impact)
+
+    // Sub-bass shockwave punch at impact
+    const osc = audio.createOscillator()
+    const oscGain = audio.createGain()
+    osc.type = 'sawtooth'
+    osc.frequency.setValueAtTime(175, impact)
+    osc.frequency.exponentialRampToValueAtTime(18, impact + 0.85)
+    oscGain.gain.setValueAtTime(0.001, now)
+    oscGain.gain.setValueAtTime(0.46, impact)
+    oscGain.gain.exponentialRampToValueAtTime(0.001, impact + 0.95)
+    osc.connect(oscGain)
+    oscGain.connect(audio.destination)
+    osc.start(impact)
+    osc.stop(impact + 0.96)
+
+    // Crackling debris roar tail
+    const duration = 1.6
+    const sampleCount = Math.floor(audio.sampleRate * duration)
+    const buffer = audio.createBuffer(1, sampleCount, audio.sampleRate)
+    const data = buffer.getChannelData(0)
+    for (let i = 0; i < sampleCount; i++) {
+      const env = Math.pow(1 - i / sampleCount, 1.35)
+      const crackle = Math.random() > 0.93 ? 2.2 : 1
+      data[i] = (Math.random() * 2 - 1) * env * 0.55 * crackle
+    }
+    const noise = audio.createBufferSource()
+    noise.buffer = buffer
+    const lowpass = audio.createBiquadFilter()
+    lowpass.type = 'lowpass'
+    lowpass.frequency.setValueAtTime(2800, impact)
+    lowpass.frequency.exponentialRampToValueAtTime(110, impact + duration)
+    const nGain = audio.createGain()
+    nGain.gain.setValueAtTime(0.5, impact)
+    nGain.gain.exponentialRampToValueAtTime(0.001, impact + duration)
+    noise.connect(lowpass)
+    lowpass.connect(nGain)
+    nGain.connect(audio.destination)
+    noise.start(impact)
+    noise.stop(impact + duration)
+  } catch {
+    /* Fail silently if browser blocks audio playback. */
+  }
+}
+
+/**
+ * Crisp mechanical click for the hanging pull-chain light switch.
+ */
+export function playSwitchClickSound() {
+  if (isSoundMuted()) return
+  if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+  const audio = getContext()
+  if (!audio) return
+
+  try {
+    const now = audio.currentTime
+    const osc = audio.createOscillator()
+    const gain = audio.createGain()
+    osc.type = 'triangle'
+    osc.frequency.setValueAtTime(1400, now)
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.045)
+    gain.gain.setValueAtTime(0.16, now)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05)
+    osc.connect(gain)
+    gain.connect(audio.destination)
+    osc.start(now)
+    osc.stop(now + 0.055)
+  } catch {
+    /* Fail silently if browser blocks audio playback. */
+  }
+}
+

@@ -37,7 +37,7 @@ export default function Skills({ onInspectTech }) {
       </dl>
 
       <div className={styles.crossRef} aria-live="polite">
-        <span className={styles.crossLabel}>Cross-reference · {selectedToken}</span>
+        <span className={styles.crossLabel}>Cross-reference ({selectedToken})</span>
         {matchingProjects.length > 0 ? (
           <div className={styles.crossBody}>
             <p>
@@ -49,7 +49,7 @@ export default function Skills({ onInspectTech }) {
                 className={styles.jumpBtn}
                 onClick={() => onInspectTech(selectedToken)}
               >
-                Inspect in Projects Desk →
+                Inspect in Projects Desk
               </button>
             )}
           </div>

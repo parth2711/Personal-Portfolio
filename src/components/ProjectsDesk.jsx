@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { personalInfo, projects } from '../data/portfolio'
+import NightIcon from './ui/NightIcon'
 import styles from './ProjectsDesk.module.css'
 
 const categories = ['All', 'Web Systems', 'AI & Vision', 'ML Prototypes']
@@ -46,7 +47,7 @@ function analyzeSms(text) {
   }
 }
 
-export default function ProjectsDesk({ highlightTech, onClearHighlight }) {
+export default function ProjectsDesk({ highlightTech, onClearHighlight, onEnterNightMode }) {
   const [category, setCategory] = useState('All')
   const [expandedId, setExpandedId] = useState('devact')
   const [smsText, setSmsText] = useState(sampleMessages[0])
@@ -67,8 +68,8 @@ export default function ProjectsDesk({ highlightTech, onClearHighlight }) {
     <section className="sheet-section" aria-labelledby="projects-desk-title">
       <header className="section-masthead">
         <div className="section-kicker-bar">
-          <span>Section B · Engineering &amp; Machine Learning</span>
-          <span>5 Shipped Repositories</span>
+          <span>Engineering and Machine Learning</span>
+          <span>5 Repositories</span>
         </div>
         <div className={styles.titleRow}>
           <h2 id="projects-desk-title" className="section-title">Projects Desk</h2>
@@ -97,7 +98,7 @@ export default function ProjectsDesk({ highlightTech, onClearHighlight }) {
       {highlightTech && (
         <div className={styles.filterBanner} role="status">
           <span>
-            Cross-reference active: showing projects built with <strong>{highlightTech}</strong>
+            Showing projects built with <strong>{highlightTech}</strong>
           </span>
           <button type="button" onClick={onClearHighlight}>Clear filter</button>
         </div>
@@ -108,29 +109,12 @@ export default function ProjectsDesk({ highlightTech, onClearHighlight }) {
           {filtered.map((project) => {
             const isOpen = expandedId === project.id
             return (
-              <article key={project.id} className={styles.card}>
-                <div className={styles.cardTop}>
-                  <span className={styles.kicker}>{project.kicker}</span>
-                  <span className={styles.catBadge}>{project.category}</span>
-                </div>
+              <article key={project.id} className={styles.storyCell}>
                 <h3>{project.headline}</h3>
-                <p className={styles.projectName}>{project.title}</p>
+                <p className={styles.projectName}>{project.title} — {project.category}</p>
                 <p className={styles.summary}>{project.description}</p>
 
-                <ul className={styles.stackList} aria-label={`${project.title} technology stack`}>
-                  {project.stack.map((tech) => (
-                    <li
-                      key={tech}
-                      className={
-                        highlightTech && tech.toLowerCase() === highlightTech.toLowerCase()
-                          ? styles.stackHighlight
-                          : undefined
-                      }
-                    >
-                      {tech}
-                    </li>
-                  ))}
-                </ul>
+                <p className={styles.stackLine}>{project.stack.join(', ')}</p>
 
                 <div className={styles.cardActions}>
                   <button
@@ -139,29 +123,43 @@ export default function ProjectsDesk({ highlightTech, onClearHighlight }) {
                     aria-expanded={isOpen}
                     onClick={() => setExpandedId(isOpen ? null : project.id)}
                   >
-                    {isOpen ? 'Hide architecture −' : 'Architecture notes +'}
+                    {isOpen ? 'Hide pipeline' : 'Pipeline notes'}
                   </button>
                   <a href={project.github} target="_blank" rel="noreferrer">
-                    {project.github === personalInfo.github ? 'GitHub profile ↗' : 'Repository ↗'}
+                    {project.github === personalInfo.github ? 'GitHub profile' : 'View repository'}
                   </a>
                 </div>
 
                 {isOpen && (
                   <p className={styles.archBox}>
-                    <strong>Pipeline:</strong> {project.architecture}
+                    <strong>Architecture:</strong> {project.architecture}
                   </p>
                 )}
               </article>
             )
           })}
+
+          {category === 'All' && !highlightTech && (
+            <div className={styles.hiddenNightSlot}>
+              <button
+                type="button"
+                className={styles.nightWhisper}
+                onClick={onEnterNightMode}
+                aria-label="Switch to Night Edition portfolio"
+                title="Late edition"
+              >
+                <NightIcon size={16} />
+                <span>Late edition</span>
+              </button>
+            </div>
+          )}
         </div>
 
         <aside className={styles.lab} aria-label="Interactive SMS Spam Classifier preview">
           <div className={styles.labHeader}>
-            <p className={styles.kicker}>Interactive Press Lab</p>
             <h3>Live SMS Classifier Desk</h3>
             <p className={styles.labNote}>
-              Browser heuristic preview modeled on Parth’s Streamlit linear SVM project trained on the UCI SMS Spam Collection.
+              Browser preview modeled on Parth’s Streamlit linear SVM project trained on the UCI SMS Spam Collection.
             </p>
           </div>
 
@@ -174,7 +172,7 @@ export default function ProjectsDesk({ highlightTech, onClearHighlight }) {
                 className={smsText === msg ? styles.sampleActive : styles.sampleBtn}
                 onClick={() => setSmsText(msg)}
               >
-                Dispatch #{idx + 1}
+                Sample #{idx + 1}
               </button>
             ))}
           </div>
@@ -204,9 +202,9 @@ export default function ProjectsDesk({ highlightTech, onClearHighlight }) {
             <p className={styles.signalInfo}>
               {smsResult.matched.length > 0
                 ? `Flagged tokens: ${smsResult.matched.join(', ')}`
-                : 'No high-weight promotional tokens detected.'}
-              {smsResult.exclamations > 0 ? ` · ${smsResult.exclamations} exclamation(s)` : ''}
-              {smsResult.hasDigitsCode ? ' · numeric shortcode' : ''}
+                : 'No promotional tokens detected.'}
+              {smsResult.exclamations > 0 ? ` (${smsResult.exclamations} exclamation marks)` : ''}
+              {smsResult.hasDigitsCode ? ' (numeric shortcode)' : ''}
             </p>
           </div>
 
@@ -216,11 +214,10 @@ export default function ProjectsDesk({ highlightTech, onClearHighlight }) {
             target="_blank"
             rel="noreferrer"
           >
-            Inspect full scikit-learn &amp; Streamlit repo ↗
+            Inspect scikit-learn and Streamlit repo
           </a>
         </aside>
       </div>
     </section>
   )
 }
-
